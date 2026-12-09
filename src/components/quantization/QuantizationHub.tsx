@@ -87,7 +87,7 @@ const SectionHeading = ({
     </div>
 );
 
-const SECTION = 'scroll-mt-32 nl-card';
+const SECTION = 'scroll-mt-40 nl-card';
 
 export const QuantizationHub = ({ scrollToSection, onNavigate }: QuantizationHubProps) => {
     const { lang } = useLanguage();
@@ -162,7 +162,7 @@ export const QuantizationHub = ({ scrollToSection, onNavigate }: QuantizationHub
                 </div>
 
                 {/* Trilemma radar */}
-                <div id="trilemma" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+                <div id="trilemma" className="scroll-mt-36 grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
                     <div className="lg:col-span-7 glass-card rounded-2xl p-6 border border-[rgba(242,240,235,0.08)]">
                         <div className="mb-4">
                             <h3 className="text-sm font-bold text-[#F2F0EB]">{t.quant.trilemmaTitle}</h3>
@@ -268,7 +268,7 @@ export const QuantizationHub = ({ scrollToSection, onNavigate }: QuantizationHub
                     })}
                 </div>
 
-                <div id="empirical-table" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div id="empirical-table" className="scroll-mt-36 grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div className="lg:col-span-7 glass-card rounded-2xl p-6 border border-[rgba(242,240,235,0.08)]">
                         <div className="mb-4">
                             <div className="text-[10px] font-mono text-[#60A5FA] font-bold mb-1">FOOTPRINT VS. QUALITY</div>
@@ -567,7 +567,7 @@ export const QuantizationHub = ({ scrollToSection, onNavigate }: QuantizationHub
                 </div>
 
                 {/* Calculator */}
-                <div id="calculator" className="scroll-mt-24 mb-8">
+                <div id="calculator" className="scroll-mt-36 mb-8">
                     <VramCalculator />
                 </div>
 

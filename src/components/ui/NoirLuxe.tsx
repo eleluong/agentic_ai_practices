@@ -187,7 +187,7 @@ export const SectionCard = ({
   return (
     <section
       id={id}
-      className={`scroll-mt-32 ${elevated ? 'nl-card-elevated' : 'nl-card'} mb-8 ${className}`}
+      className={`scroll-mt-40 ${elevated ? 'nl-card-elevated' : 'nl-card'} mb-8 ${className}`}
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6 pb-5 border-b border-[rgba(242,240,235,0.08)]">
         <div>

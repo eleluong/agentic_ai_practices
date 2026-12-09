@@ -89,7 +89,7 @@ const SectionHeading = ({
     </div>
 );
 
-const SECTION = 'scroll-mt-32 nl-card';
+const SECTION = 'scroll-mt-40 nl-card';
 
 /** Rich per-technique explanation used by the Optimizations module. */
 const DeepDive = ({ d }: { d: (typeof OPTIMIZATION_DEEP_DIVES)[number] }) => {
@@ -306,7 +306,7 @@ export const InferenceHub = ({ scrollToSection, onNavigate }: InferenceHubProps)
                 </div>
 
                 {/* Roofline interactive */}
-                <div id="roofline" className="scroll-mt-24">
+                <div id="roofline" className="scroll-mt-36">
                     <RooflineExplorer />
                 </div>
             </section>
@@ -324,7 +324,7 @@ export const InferenceHub = ({ scrollToSection, onNavigate }: InferenceHubProps)
                     ))}
                 </div>
 
-                <div id="kv-lab" className="scroll-mt-24 mb-8">
+                <div id="kv-lab" className="scroll-mt-36 mb-8">
                     <KvMemoryLab />
                 </div>
 
@@ -893,7 +893,7 @@ export const InferenceHub = ({ scrollToSection, onNavigate }: InferenceHubProps)
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     {/* Checklist */}
-                    <div id="checklist" className="scroll-mt-24 lg:col-span-6">
+                    <div id="checklist" className="scroll-mt-36 lg:col-span-6">
                         <div className="flex items-center justify-between mb-3">
                             <h3 className="text-sm font-bold text-[#F2F0EB] flex items-center gap-1.5">
                                 <ListChecks size={14} className="text-[#4ADE80]" /> Deployment Checklist

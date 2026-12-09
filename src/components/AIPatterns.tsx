@@ -324,16 +324,45 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
               </span>
             </div>
 
-            <div className="py-2 flex flex-col items-center gap-5">
-              <div className={`px-6 py-3 rounded-[8px] border text-center w-64 transition ${divideStep >= 1 ? 'border-[#C9A84C] bg-[#C9A84C]/10' : 'border-[rgba(242,240,235,0.08)] bg-[#161618]'}`}>
-                <div className="text-[10px] font-mono text-[#7E7A71] uppercase">Input Task</div>
+            <div className="py-2 flex flex-col items-center">
+              <div className={`px-6 py-3 rounded-[8px] border text-center w-64 transition ${divideStep >= 1 ? 'border-[#C9A84C] bg-[#C9A84C]/10' : 'border-[rgba(242,240,235,0.24)] bg-[#161618]'}`}>
+                <div className="text-[10px] font-mono text-[#B0ABA0] uppercase">Input Task</div>
                 <div className="text-[14px] font-medium text-[#F2F0EB]">Complex Reasoning Task</div>
               </div>
 
-              <div className={`px-6 py-2.5 rounded-[8px] border text-center w-56 transition ${divideStep >= 1 ? 'border-[#60A5FA] bg-[#60A5FA]/10' : 'border-[rgba(242,240,235,0.08)] bg-[#161618]'}`}>
+              {/* Input -> Decompose arrow */}
+              <svg width="24" height="24" viewBox="0 0 24 24" className="my-0.5 shrink-0" aria-hidden="true">
+                <line x1="12" y1="2" x2="12" y2="18" stroke={divideStep >= 1 ? '#C9A84C' : '#D6D1C7'} strokeWidth="2" />
+                <polyline points="7,14 12,20 17,14" fill="none" stroke={divideStep >= 1 ? '#C9A84C' : '#D6D1C7'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+
+              <div className={`px-6 py-2.5 rounded-[8px] border text-center w-56 transition ${divideStep >= 1 ? 'border-[#60A5FA] bg-[#60A5FA]/10' : 'border-[rgba(242,240,235,0.24)] bg-[#161618]'}`}>
                 <div className="text-[11px] font-mono text-[#60A5FA]">STEP 1: DECOMPOSE</div>
                 <div className="text-[13px] text-[#F2F0EB]">Planner / Router</div>
               </div>
+
+              {/* 3-way fan-out fork */}
+              <svg viewBox="0 0 480 34" className="w-full max-w-lg h-8 my-0.5" aria-hidden="true">
+                <path
+                  d="M240 2 V14 M78 14 H402 M78 14 V28 M240 14 V28 M402 14 V28"
+                  fill="none"
+                  stroke={divideStep >= 2 ? '#C9A84C' : '#D6D1C7'}
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {[78, 240, 402].map((x) => (
+                  <polyline
+                    key={x}
+                    points={`${x - 5},24 ${x},30 ${x + 5},24`}
+                    fill="none"
+                    stroke={divideStep >= 2 ? '#C9A84C' : '#D6D1C7'}
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                ))}
+              </svg>
 
               <div className="grid grid-cols-3 gap-3 w-full max-w-lg">
                 {['Parse Schema', 'Analyze Logic', 'Format Output'].map((lbl, idx) => (
@@ -342,21 +371,47 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
                     className={`p-3 rounded-[8px] border text-center transition ${
                       divideStep >= 2
                         ? 'border-[#C9A84C] bg-[#C9A84C]/10 glow-gold-sm'
-                        : 'border-[rgba(242,240,235,0.08)] bg-[#161618]'
+                        : 'border-[rgba(242,240,235,0.24)] bg-[#161618]'
                     }`}
                   >
-                    <div className="text-[10px] font-mono text-[#7E7A71]">SUBTASK {idx + 1}</div>
+                    <div className="text-[10px] font-mono text-[#B0ABA0]">SUBTASK {idx + 1}</div>
                     <div className="text-[12px] font-medium text-[#F2F0EB] mt-0.5">{lbl}</div>
                   </div>
                 ))}
               </div>
 
-              <div className={`px-6 py-2.5 rounded-[8px] border text-center w-56 transition ${divideStep >= 3 ? 'border-[#60A5FA] bg-[#60A5FA]/10' : 'border-[rgba(242,240,235,0.08)] bg-[#161618]'}`}>
+              {/* 3-way fan-in merge */}
+              <svg viewBox="0 0 480 34" className="w-full max-w-lg h-8 my-0.5" aria-hidden="true">
+                <path
+                  d="M78 2 V16 M240 2 V16 M402 2 V16 M78 16 H402 M240 16 V28"
+                  fill="none"
+                  stroke={divideStep >= 3 ? '#60A5FA' : '#D6D1C7'}
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <polyline
+                  points="235,24 240,30 245,24"
+                  fill="none"
+                  stroke={divideStep >= 3 ? '#60A5FA' : '#D6D1C7'}
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+
+              <div className={`px-6 py-2.5 rounded-[8px] border text-center w-56 transition ${divideStep >= 3 ? 'border-[#60A5FA] bg-[#60A5FA]/10' : 'border-[rgba(242,240,235,0.24)] bg-[#161618]'}`}>
                 <div className="text-[11px] font-mono text-[#60A5FA]">STEP 2: AGGREGATE</div>
                 <div className="text-[13px] text-[#F2F0EB]">Typed Synthesizer</div>
               </div>
 
-              <div className={`px-6 py-3 rounded-[8px] border text-center w-64 transition ${divideStep === 4 ? 'border-[#4ADE80] bg-[#4ADE80]/10' : 'border-[rgba(242,240,235,0.08)] bg-[#161618]'}`}>
+              {/* Aggregate -> Output arrow */}
+              <svg width="24" height="24" viewBox="0 0 24 24" className="my-0.5 shrink-0" aria-hidden="true">
+                <line x1="12" y1="2" x2="12" y2="18" stroke={divideStep === 4 ? '#4ADE80' : '#D6D1C7'} strokeWidth="2" />
+                <polyline points="7,14 12,20 17,14" fill="none" stroke={divideStep === 4 ? '#4ADE80' : '#D6D1C7'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+
+              <div className={`px-6 py-3 rounded-[8px] border text-center w-64 transition ${divideStep === 4 ? 'border-[#4ADE80] bg-[#4ADE80]/10' : 'border-[rgba(242,240,235,0.24)] bg-[#161618]'}`}>
                 <div className="text-[10px] font-mono text-[#4ADE80]">OUTPUT</div>
                 <div className="text-[13px] font-medium text-[#F2F0EB]">High-Precision Result</div>
               </div>
@@ -411,11 +466,11 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className={`p-4 rounded-[8px] border bg-[#161618] ${enrichStep >= 1 ? 'border-[#4ADE80]' : 'border-[rgba(242,240,235,0.08)]'}`}>
+              <div className={`p-4 rounded-[8px] border bg-[#161618] ${enrichStep >= 1 ? 'border-[#4ADE80]' : 'border-[rgba(242,240,235,0.22)]'}`}>
                 <div className="text-[11px] font-mono text-[#4ADE80] mb-2">PRESERVED STATE</div>
                 <pre className="text-[12px] font-mono text-[#B0ABA0]">{`{\n  "title": "Q4 Report",\n  "status": "Verified"\n}`}</pre>
               </div>
-              <div className={`p-4 rounded-[8px] border bg-[#161618] ${enrichStep >= 1 ? 'border-[#60A5FA]' : 'border-[rgba(242,240,235,0.08)]'}`}>
+              <div className={`p-4 rounded-[8px] border bg-[#161618] ${enrichStep >= 1 ? 'border-[#60A5FA]' : 'border-[rgba(242,240,235,0.22)]'}`}>
                 <div className="text-[11px] font-mono text-[#60A5FA] mb-2">NEW DELTA CONTEXT</div>
                 <div className="text-[12px] font-mono text-[#B0ABA0]">
                   + Live Financial Metrics<br />+ Audited Citations
@@ -423,7 +478,27 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
               </div>
             </div>
 
-            <div className={`p-4 rounded-[8px] border bg-[#161618] ${enrichStep === 2 ? 'border-[#C9A84C]' : 'border-[rgba(242,240,235,0.08)]'}`}>
+            {/* 2-way merge connector */}
+            <svg viewBox="0 0 480 28" className="w-full h-7 -my-2" aria-hidden="true">
+              <path
+                d="M120 2 V14 H360 V2 M240 14 V24"
+                fill="none"
+                stroke={enrichStep >= 1 ? '#C9A84C' : '#D6D1C7'}
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <polyline
+                points="235,20 240,26 245,20"
+                fill="none"
+                stroke={enrichStep >= 1 ? '#C9A84C' : '#D6D1C7'}
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+
+            <div className={`p-4 rounded-[8px] border bg-[#161618] ${enrichStep === 2 ? 'border-[#C9A84C]' : 'border-[rgba(242,240,235,0.22)]'}`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-mono text-[#C9A84C] flex items-center gap-1.5">
                   <Cpu className="w-3.5 h-3.5" /> MERGED OUTPUT
@@ -488,7 +563,7 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className={`p-4 rounded-[8px] border bg-[#161618] ${reflectStep >= 1 ? 'border-[#C9A84C]' : 'border-[rgba(242,240,235,0.08)]'}`}>
+              <div className={`p-4 rounded-[8px] border bg-[#161618] ${reflectStep >= 1 ? 'border-[#C9A84C]' : 'border-[rgba(242,240,235,0.22)]'}`}>
                 <div className="flex items-center gap-2 text-[12px] font-mono text-[#F2F0EB] mb-2">
                   <PenTool className="w-4 h-4 text-[#C9A84C]" /> Generator
                 </div>
@@ -499,7 +574,7 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
                 </pre>
               </div>
 
-              <div className={`p-4 rounded-[8px] border bg-[#161618] ${reflectStep >= 2 ? 'border-[#FBBF24]' : 'border-[rgba(242,240,235,0.08)]'}`}>
+              <div className={`p-4 rounded-[8px] border bg-[#161618] ${reflectStep >= 2 ? 'border-[#FBBF24]' : 'border-[rgba(242,240,235,0.22)]'}`}>
                 <div className="flex items-center gap-2 text-[12px] font-mono text-[#F2F0EB] mb-2">
                   <Search className="w-4 h-4 text-[#FBBF24]" /> Evaluator / Critic
                 </div>
@@ -511,6 +586,29 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
                 </div>
               </div>
             </div>
+
+            {/* Feedback loop connector */}
+            <svg viewBox="0 0 480 34" className="w-full h-8 -mt-1" aria-hidden="true">
+              <path
+                d="M120 4 V16 H360 V4"
+                fill="none"
+                stroke={reflectStep === 2 ? '#EF4444' : reflectStep >= 3 ? '#4ADE80' : '#D6D1C7'}
+                strokeWidth="2"
+                strokeDasharray="5 4"
+                strokeLinecap="round"
+              />
+              <polyline
+                points="115,8 120,2 125,8"
+                fill="none"
+                stroke={reflectStep === 2 ? '#EF4444' : reflectStep >= 3 ? '#4ADE80' : '#D6D1C7'}
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <text x="240" y="30" textAnchor="middle" fontSize="10" fill="#C8C3B8" fontFamily="JetBrains Mono, monospace">
+                feedback rubric → bounded revision (max 2 passes)
+              </text>
+            </svg>
           </div>
         </div>
       </SectionCard>
@@ -602,7 +700,7 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
                           className={`w-9 h-9 rounded-full border-2 flex items-center justify-center text-[12px] font-mono font-bold transition ${
                             node.active
                               ? 'bg-[#0C0C0E] border-[#C9A84C] text-[#C9A84C]'
-                              : 'bg-[#0C0C0E] border-[rgba(242,240,235,0.16)] text-[#7E7A71]'
+                              : 'bg-[#0C0C0E] border-[rgba(242,240,235,0.42)] text-[#C8C3B8]'
                           }`}
                         >
                           {node.id}
@@ -616,7 +714,7 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
                       { id: 'b1', label: 'isolate', active: branchStep >= 2, Icon: GitBranch },
                       { id: 'b2', label: 'verified', active: branchStep >= 3, Icon: Check },
                     ].map((node) => (
-                      <div key={node.id} className={`flex flex-col items-center transition ${node.active ? 'opacity-100' : 'opacity-40'}`}>
+                      <div key={node.id} className={`flex flex-col items-center transition ${node.active ? 'opacity-100' : 'opacity-75'}`}>
                         <span className="text-[10px] font-mono text-[#60A5FA] mb-1 flex items-center gap-1">
                           <node.Icon className="w-3 h-3" /> {node.label}
                         </span>
@@ -624,7 +722,7 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
                           className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-[12px] font-mono font-bold ${
                             node.active
                               ? 'bg-[#0C0C0E] border-[#60A5FA] text-[#60A5FA]'
-                              : 'bg-[#0C0C0E] border-[rgba(242,240,235,0.16)] text-[#7E7A71]'
+                              : 'bg-[#0C0C0E] border-[rgba(242,240,235,0.42)] text-[#C8C3B8]'
                           }`}
                         >
                           {node.id}
