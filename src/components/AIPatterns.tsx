@@ -128,7 +128,7 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
   const [sbStatus, setSbStatus] = useState<'Ready' | 'Executing...' | 'Finished'>('Ready');
   const [metrics, setMetrics] = useState({ rel: '99.4%', reuse: '78%', retries: 0 });
   const sandboxTimerRef = useRef<number[]>([]);
-  const consoleBottomRef = useRef<HTMLDivElement>(null);
+  const consoleContainerRef = useRef<HTMLDivElement>(null);
 
   const executeSandbox = () => {
     sandboxTimerRef.current.forEach(clearTimeout);
@@ -207,8 +207,8 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
   };
 
   useEffect(() => {
-    if (consoleBottomRef.current) {
-      consoleBottomRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (consoleContainerRef.current) {
+      consoleContainerRef.current.scrollTop = consoleContainerRef.current.scrollHeight;
     }
   }, [sbLogs]);
 
@@ -729,13 +729,15 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
                 <div className="bg-[#C9A84C] h-1.5 transition-all duration-300" style={{ width: `${sbProgress}%` }} />
               </div>
 
-              <div className="font-mono text-[12px] bg-[#161618] rounded-[8px] p-4 h-60 overflow-y-auto border border-[rgba(242,240,235,0.08)] space-y-1.5">
+              <div
+                ref={consoleContainerRef}
+                className="font-mono text-[12px] bg-[#161618] rounded-[8px] p-4 h-60 overflow-y-auto border border-[rgba(242,240,235,0.08)] space-y-1.5"
+              >
                 {sbLogs.map((log, i) => (
                   <div key={i} className={log.color}>
                     {log.text}
                   </div>
                 ))}
-                <div ref={consoleBottomRef} />
               </div>
             </div>
 
