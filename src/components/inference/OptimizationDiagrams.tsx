@@ -34,7 +34,7 @@ export const DisaggregationDiagram: FC = () => (
 
             <div className="flex sm:flex-col items-center justify-center px-2 py-1">
                 <svg width="40" height="16" viewBox="0 0 40 16" aria-hidden="true">
-                    <line x1="2" y1="8" x2="29" y2="8" stroke="#64748b" strokeWidth="2" strokeDasharray="4 3" />
+                    <line x1="2" y1="8" x2="29" y2="8" stroke="#C9A84C" strokeWidth="2.2" strokeDasharray="4 3" />
                     <polygon points="29,3 40,8 29,13" fill="#7E7A71" />
                 </svg>
                 <span className="text-[9px] font-mono text-[#7E7A71] text-center leading-tight">
@@ -174,7 +174,7 @@ export const SpeculativeDiagram: FC = () => {
 
             <div className="flex justify-center">
                 <svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true">
-                    <line x1="8" y1="0" x2="8" y2="11" stroke="#94a3b8" strokeWidth="2" />
+                    <line x1="8" y1="0" x2="8" y2="11" stroke="#F2F0EB" strokeWidth="2.2" />
                     <polygon points="3,11 13,11 8,18" fill="#94a3b8" />
                 </svg>
             </div>

@@ -28,7 +28,7 @@ export const KernelThroughput = () => {
                             <text x={left - 14} y={y + 21} textAnchor="end" fontSize={11} fill="#B0ABA0" fontFamily={CHART_FONT}>
                                 {label}
                             </text>
-                            <rect x={left} y={y + 6} width={barMaxW} height={20} rx={5} fill="#060607" stroke="rgba(242,240,235,0.10)" strokeWidth={1} />
+                            <rect x={left} y={y + 6} width={barMaxW} height={20} rx={5} fill="#060607" stroke="rgba(242,240,235,0.34)" strokeWidth={1.2} />
                             <rect x={left} y={y + 6} width={bw} height={20} rx={5} fill={colors[i]} fillOpacity={0.9}>
                                 <title>{`${label}: ${data[i]}× vanilla`}</title>
                             </rect>

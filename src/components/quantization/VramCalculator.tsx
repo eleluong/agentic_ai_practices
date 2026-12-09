@@ -204,8 +204,8 @@ export const VramCalculator = () => {
                         const y = yScale(v);
                         return (
                             <g key={f}>
-                                <line x1={cm.left} y1={y} x2={cm.left + cPlotW} y2={y} stroke="rgba(242,240,235,0.08)" strokeWidth={1} />
-                                <text x={cm.left - 10} y={y + 3} textAnchor="end" fontSize={9} fill="#7E7A71" fontFamily="JetBrains Mono, monospace">
+                                <line x1={cm.left} y1={y} x2={cm.left + cPlotW} y2={y} stroke="rgba(242,240,235,0.28)" strokeWidth={1} />
+                                <text x={cm.left - 10} y={y + 3} textAnchor="end" fontSize={9} fill="#C8C3B8" fontFamily="JetBrains Mono, monospace">
                                     {v.toFixed(0)}
                                 </text>
                             </g>

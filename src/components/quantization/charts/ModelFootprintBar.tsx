@@ -38,13 +38,13 @@ export const ModelFootprintBar = () => {
                     const y = yFor(t);
                     return (
                         <g key={t}>
-                            <line x1={x0} y1={y} x2={x0 + plotW} y2={y} stroke="rgba(242,240,235,0.08)" strokeWidth={1} />
+                            <line x1={x0} y1={y} x2={x0 + plotW} y2={y} stroke="rgba(242,240,235,0.28)" strokeWidth={1} />
                             <text
                                 x={x0 - 12}
                                 y={y + 3}
                                 textAnchor="end"
                                 fontSize={10}
-                                fill="#7E7A71"
+                                fill="#C8C3B8"
                                 fontFamily="JetBrains Mono, monospace"
                             >
                                 {t}

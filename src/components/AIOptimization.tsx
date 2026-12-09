@@ -668,7 +668,7 @@ tokenizer.save_pretrained(quant_path)`,
             <span className="nl-label block">{t.optimization.chkScore}</span>
             <div className="relative w-36 h-36 mx-auto flex items-center justify-center">
               <svg className="w-full h-full -rotate-90">
-                <circle cx="72" cy="72" r="60" stroke="rgba(242,240,235,0.08)" strokeWidth="10" fill="transparent" />
+                <circle cx="72" cy="72" r="60" stroke="rgba(242,240,235,0.22)" strokeWidth="10" fill="transparent" />
                 <circle
                   cx="72"
                   cy="72"

@@ -160,8 +160,8 @@ export const RooflineExplorer = () => {
                         const x = xFor(t);
                         return (
                             <g key={t}>
-                                <line x1={x} y1={m.top} x2={x} y2={y1} stroke="rgba(242,240,235,0.10)" strokeWidth={1} />
-                                <text x={x} y={y1 + 16} textAnchor="middle" fontSize={9} fill="#7E7A71" fontFamily={CHART_FONT}>
+                                <line x1={x} y1={m.top} x2={x} y2={y1} stroke="rgba(242,240,235,0.26)" strokeWidth={1} />
+                                <text x={x} y={y1 + 16} textAnchor="middle" fontSize={9} fill="#C8C3B8" fontFamily={CHART_FONT}>
                                     {t}
                                 </text>
                             </g>
@@ -171,8 +171,8 @@ export const RooflineExplorer = () => {
                         const y = yFor(v);
                         return (
                             <g key={v}>
-                                <line x1={x0} y1={y} x2={x0 + plotW} y2={y} stroke="#f1f5f9" strokeWidth={1} />
-                                <text x={x0 - 10} y={y + 3} textAnchor="end" fontSize={9} fill="#7E7A71" fontFamily={CHART_FONT}>
+                                <line x1={x0} y1={y} x2={x0 + plotW} y2={y} stroke="rgba(242,240,235,0.26)" strokeWidth={1} />
+                                <text x={x0 - 10} y={y + 3} textAnchor="end" fontSize={9} fill="#C8C3B8" fontFamily={CHART_FONT}>
                                     {v}
                                 </text>
                             </g>
@@ -180,7 +180,7 @@ export const RooflineExplorer = () => {
                     })}
 
                     {/* axes titles */}
-                    <text x={x0 + plotW / 2} y={H - 8} textAnchor="middle" fontSize={9} fill="#7E7A71">
+                    <text x={x0 + plotW / 2} y={H - 8} textAnchor="middle" fontSize={9} fill="#C8C3B8">
                         ARITHMETIC INTENSITY (FLOPs / byte)
                     </text>
                     <text
@@ -188,7 +188,7 @@ export const RooflineExplorer = () => {
                         y={m.top + plotH / 2}
                         textAnchor="middle"
                         fontSize={9}
-                        fill="#7E7A71"
+                        fill="#C8C3B8"
                         transform={`rotate(-90 ${axisPivotX} ${m.top + plotH / 2})`}
                     >
                         THROUGHPUT (TFLOPs)
@@ -200,20 +200,20 @@ export const RooflineExplorer = () => {
                         y1={Math.min(yFor(0.5 * gpu.bandwidth), ceilingY)}
                         x2={ridgeX}
                         y2={ceilingY}
-                        stroke="#3b82f6"
-                        strokeWidth={2}
+                        stroke="#60A5FA"
+                        strokeWidth={2.6}
                     />
                     {/* compute ceiling */}
-                    <line x1={ridgeX} y1={ceilingY} x2={x0 + plotW} y2={ceilingY} stroke="#3b82f6" strokeWidth={2} strokeDasharray="5 4" />
+                    <line x1={ridgeX} y1={ceilingY} x2={x0 + plotW} y2={ceilingY} stroke="#60A5FA" strokeWidth={2.6} strokeDasharray="5 4" />
 
                     {/* ridge marker */}
-                    <line x1={ridgeX} y1={m.top} x2={ridgeX} y2={y1} stroke="#f59e0b" strokeWidth={1.5} strokeDasharray="4 3" />
-                    <text x={ridgeX + 4} y={m.top + 12} fontSize={9} fill="#b45309" fontFamily={CHART_FONT}>
+                    <line x1={ridgeX} y1={m.top} x2={ridgeX} y2={y1} stroke="#FBBF24" strokeWidth={2} strokeDasharray="4 3" />
+                    <text x={ridgeX + 5} y={m.top + 12} fontSize={9.5} fill="#FBBF24" fontFamily={CHART_FONT} fontWeight={600}>
                         ridge ~{ridge}
                     </text>
 
                     {/* operating point */}
-                    <circle cx={pointX} cy={pointY} r={7} fill={isComputeBound ? '#4ADE80' : '#EF4444'} fillOpacity={0.95} stroke="#0C0C0E" strokeWidth={2} />
+                    <circle cx={pointX} cy={pointY} r={7} fill={isComputeBound ? '#4ADE80' : '#EF4444'} fillOpacity={0.95} stroke="#F2F0EB" strokeWidth={2.2} />
                     <text x={pointX} y={pointY - 14} textAnchor="middle" fontSize={10} fill="#F2F0EB" fontFamily={CHART_FONT} fontWeight={700}>
                         {fmtTflops(Math.min(intensity * gpu.bandwidth, gpu.compute))}
                     </text>

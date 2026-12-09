@@ -13,17 +13,17 @@ import { useId } from 'react';
  *   - nvfp4      → two-level block scaling (FP32 outer / E4M3 inner)
  */
 
-const GRID = 'rgba(242, 240, 235, 0.10)';
-const AXIS = '#7E7A71';
+const GRID = 'rgba(242, 240, 235, 0.36)';
+const AXIS = '#D6D1C7';
 const INK = '#F2F0EB';
-const TEXT2 = '#B0ABA0';
-const TEXT3 = '#B0ABA0';
-const TRACK = '#060607';
-const NEUTRAL = 'rgba(242, 240, 235, 0.22)';
+const TEXT2 = '#E2DDD3';
+const TEXT3 = '#C8C3B8';
+const TRACK = '#161618';
+const NEUTRAL = 'rgba(242, 240, 235, 0.48)';
 const BLUE = '#60A5FA';
 const EMERALD = '#4ADE80';
-const CYAN = '#C9A84C';
-const ROSE = '#EF4444';
+const CYAN = '#FBBF24';
+const ROSE = '#FB7185';
 
 const MONO = 'JetBrains Mono, monospace';
 
@@ -98,10 +98,10 @@ const OutlierSplitVisual = () => {
             <rect x={402} y={250} width={84} height={44} rx={8} fill={TRACK} stroke={GRID} />
             <text x={444} y={276} textAnchor="middle" fontSize={11} fill={INK} fontFamily={MONO}>Σ Y</text>
 
-            <path d="M94 264 L196 250" stroke={AXIS} strokeWidth={1.2} fill="none" markerEnd={`url(#${arrow})`} />
-            <path d="M94 278 L196 292" stroke={AXIS} strokeWidth={1.2} fill="none" markerEnd={`url(#${arrow})`} />
-            <path d="M372 248 L398 262" stroke={AXIS} strokeWidth={1.2} fill="none" markerEnd={`url(#${arrow})`} />
-            <path d="M372 294 L398 280" stroke={AXIS} strokeWidth={1.2} fill="none" markerEnd={`url(#${arrow})`} />
+            <path d="M94 264 L196 250" stroke={AXIS} strokeWidth={1.8} fill="none" markerEnd={`url(#${arrow})`} />
+            <path d="M94 278 L196 292" stroke={AXIS} strokeWidth={1.8} fill="none" markerEnd={`url(#${arrow})`} />
+            <path d="M372 248 L398 262" stroke={AXIS} strokeWidth={1.8} fill="none" markerEnd={`url(#${arrow})`} />
+            <path d="M372 294 L398 280" stroke={AXIS} strokeWidth={1.8} fill="none" markerEnd={`url(#${arrow})`} />
         </svg>
     );
 };
@@ -160,12 +160,12 @@ const Nf4Visual = () => {
             <rect x={438} y={250} width={70} height={44} rx={8} fill={TRACK} stroke={GRID} />
             <text x={473} y={276} textAnchor="middle" fontSize={11} fill={INK} fontFamily={MONO}>Output</text>
 
-            <path d="M70 240 L104 240" stroke={AXIS} strokeWidth={1.2} fill="none" markerEnd={`url(#${arrow})`} />
-            <path d="M70 300 L104 300" stroke={AXIS} strokeWidth={1.2} fill="none" markerEnd={`url(#${arrow})`} />
-            <path d="M264 243 L272 243" stroke={AXIS} strokeWidth={1.2} fill="none" markerEnd={`url(#${arrow})`} />
-            <path d="M264 297 L272 297" stroke={AXIS} strokeWidth={1.2} fill="none" markerEnd={`url(#${arrow})`} />
-            <path d="M422 243 L434 262" stroke={AXIS} strokeWidth={1.2} fill="none" markerEnd={`url(#${arrow})`} />
-            <path d="M422 297 L434 281" stroke={AXIS} strokeWidth={1.2} fill="none" markerEnd={`url(#${arrow})`} />
+            <path d="M70 240 L104 240" stroke={AXIS} strokeWidth={1.8} fill="none" markerEnd={`url(#${arrow})`} />
+            <path d="M70 300 L104 300" stroke={AXIS} strokeWidth={1.8} fill="none" markerEnd={`url(#${arrow})`} />
+            <path d="M264 243 L272 243" stroke={AXIS} strokeWidth={1.8} fill="none" markerEnd={`url(#${arrow})`} />
+            <path d="M264 297 L272 297" stroke={AXIS} strokeWidth={1.8} fill="none" markerEnd={`url(#${arrow})`} />
+            <path d="M422 243 L434 262" stroke={AXIS} strokeWidth={1.8} fill="none" markerEnd={`url(#${arrow})`} />
+            <path d="M422 297 L434 281" stroke={AXIS} strokeWidth={1.8} fill="none" markerEnd={`url(#${arrow})`} />
 
             <text x={16} y={352} fontSize={9.5} fill={TEXT3} fontFamily={MONO}>
                 double-quant −0.37 bpw · paged optimizers · 65B on one 48 GB GPU
@@ -215,8 +215,8 @@ const GptqErrorVisual = () => {
                 );
             })}
 
-            <path d={`M${cellX(0) + CW / 2} ${CY + CH + 6} V152 H${lastCenter}`} stroke={ROSE} strokeWidth={1.2} fill="none" />
-            <path d={`M${lastCenter} 152 V${CY + CH + 6}`} stroke={ROSE} strokeWidth={1.2} fill="none" markerEnd={`url(#${arrow})`} />
+            <path d={`M${cellX(0) + CW / 2} ${CY + CH + 6} V152 H${lastCenter}`} stroke={ROSE} strokeWidth={1.8} fill="none" />
+            <path d={`M${lastCenter} 152 V${CY + CH + 6}`} stroke={ROSE} strokeWidth={1.8} fill="none" markerEnd={`url(#${arrow})`} />
             <text x={(cellX(0) + CW / 2 + lastCenter) / 2} y={170} textAnchor="middle" fontSize={9.5} fill={ROSE} fontFamily={MONO}>
                 subtract e · (H⁻¹)ᵢⱼ / (H⁻¹)ᵢᵢ from columns i+1…N
             </text>
@@ -280,6 +280,7 @@ const AwqScaleVisual = () => {
                 rx={2}
                 fill="none"
                 stroke={ROSE}
+                strokeWidth={1.6}
                 strokeDasharray="3 2"
             />
             <text x={cx(salient)} y={40} textAnchor="middle" fontSize={9} fill={ROSE} fontFamily={MONO}>÷ s ↓ salient</text>
@@ -305,6 +306,7 @@ const AwqScaleVisual = () => {
                 rx={2}
                 fill="none"
                 stroke={EMERALD}
+                strokeWidth={1.6}
                 strokeDasharray="3 2"
             />
             <text x={cx(salient)} y={134} textAnchor="middle" fontSize={9} fill={EMERALD} fontFamily={MONO}>× s ↑ salient</text>
@@ -441,13 +443,13 @@ const Nvfp4DualScaleVisual = () => {
             <text x={266} y={53} textAnchor="middle" fontSize={9.5} fill={INK} fontFamily={MONO}>
                 OUTER · FP32 · one per tensor — prevents global saturation
             </text>
-            <path d="M266 66 V80" stroke={EMERALD} strokeWidth={1.4} fill="none" markerEnd={`url(#${arrow})`} />
+            <path d="M266 66 V80" stroke={EMERALD} strokeWidth={1.8} fill="none" markerEnd={`url(#${arrow})`} />
 
             {/* blocks */}
             {Array.from({ length: ROWS }, (_, r) =>
                 Array.from({ length: COLS }, (_, c) => (
                     <g key={`${r}-${c}`}>
-                        <rect x={blockX(c)} y={blockY(r)} width={BW} height={BH} rx={8} fill="#060607" stroke="rgba(74,222,128,0.35)" />
+                        <rect x={blockX(c)} y={blockY(r)} width={BW} height={BH} rx={8} fill="#161618" stroke="rgba(74,222,128,0.65)" strokeWidth={1.4} />
                         <text x={blockX(c) + 9} y={blockY(r) + 16} fontSize={8} fill={CYAN} fontFamily={MONO}>E4M3 ×16</text>
                         {dots.map((d) => (
                             <circle

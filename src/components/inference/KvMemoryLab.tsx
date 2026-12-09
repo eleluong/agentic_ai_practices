@@ -105,7 +105,7 @@ export const KvMemoryLab = () => {
                 {allocation.map((color, i) => (
                     <div
                         key={i}
-                        className={`aspect-square rounded-md border flex items-center justify-center text-[9px] font-mono transition ${color ? 'border-transparent text-[#0C0C0E] font-bold' : 'bg-[#060607] border-dashed border-[rgba(242,240,235,0.08)] text-[#7E7A71]'
+                        className={`aspect-square rounded-md border flex items-center justify-center text-[9px] font-mono transition ${color ? 'border-transparent text-[#0C0C0E] font-bold' : 'bg-[#060607] border-dashed border-[rgba(242,240,235,0.32)] text-[#B0ABA0]'
                             }`}
                         style={color ? { backgroundColor: color, opacity: 0.85 } : undefined}
                         title={color ? `Block ${i}` : `Block ${i} · free`}

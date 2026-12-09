@@ -37,7 +37,7 @@ export const GptqAwqBars = () => {
                     const max = maxima[di] || 1;
                     return (
                         <g key={label}>
-                            <line x1={m.left + di * dimW} y1={m.top} x2={m.left + di * dimW} y2={y1} stroke="rgba(242,240,235,0.08)" strokeWidth={1} />
+                            <line x1={m.left + di * dimW} y1={m.top} x2={m.left + di * dimW} y2={y1} stroke="rgba(242,240,235,0.28)" strokeWidth={1.2} />
                             {series.map((s, si) => {
                                 const v = s.data[di];
                                 const h = Math.max((v / max) * plotH, 2);

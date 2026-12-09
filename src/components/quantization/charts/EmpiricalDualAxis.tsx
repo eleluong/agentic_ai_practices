@@ -56,8 +56,8 @@ export const EmpiricalDualAxis = () => {
                     const y = yGB(t);
                     return (
                         <g key={`g-${t}`}>
-                            <line x1={x0} y1={y} x2={x0 + plotW} y2={y} stroke="rgba(242,240,235,0.08)" strokeWidth={1} />
-                            <text x={x0 - 10} y={y + 3} textAnchor="end" fontSize={10} fill="#7E7A71" fontFamily="JetBrains Mono, monospace">
+                            <line x1={x0} y1={y} x2={x0 + plotW} y2={y} stroke="rgba(242,240,235,0.28)" strokeWidth={1} />
+                            <text x={x0 - 10} y={y + 3} textAnchor="end" fontSize={10} fill="#C8C3B8" fontFamily="JetBrains Mono, monospace">
                                 {t}
                             </text>
                         </g>
@@ -126,12 +126,12 @@ export const EmpiricalDualAxis = () => {
                 })}
 
                 {/* top-1 accuracy line */}
-                <polyline points={linePoints} fill="none" stroke="#f59e0b" strokeWidth={2} />
+                <polyline points={linePoints} fill="none" stroke="#FBBF24" strokeWidth={2.5} />
                 {data.map((t, i) => {
                     const c = x0 + i * slot + slot / 2;
                     return (
                         <g key={`pt-${t.quant}`}>
-                            <circle cx={c} cy={yTop(t.top1)} r={3} fill="#FBBF24" stroke="#0C0C0E" strokeWidth={1}>
+                            <circle cx={c} cy={yTop(t.top1)} r={3.5} fill="#FBBF24" stroke="#F2F0EB" strokeWidth={1.2}>
                                 <title>{`${t.quant}: top-1 ${t.top1}%`}</title>
                             </circle>
                         </g>

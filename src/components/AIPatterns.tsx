@@ -565,7 +565,7 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
             <div className="bg-[#161618] border border-[rgba(242,240,235,0.08)] rounded-[8px] p-4 overflow-x-auto">
               <div className="w-[480px] mx-auto relative">
                 <svg className="w-full h-44 absolute inset-0 pointer-events-none z-0" viewBox="0 0 500 180">
-                  <path d="M 60 45 L 440 45" stroke="rgba(242,240,235,0.14)" strokeWidth="3" strokeDasharray="6 6" />
+                  <path d="M 60 45 L 440 45" stroke="rgba(242,240,235,0.38)" strokeWidth="3" strokeDasharray="6 6" />
                   <path
                     d="M 60 45 L 440 45"
                     stroke="#C9A84C"
@@ -575,7 +575,7 @@ export const AIPatterns = ({ onNavigate }: AIPatternsProps) => {
                     strokeDashoffset={branchStep === 0 ? 380 : branchStep <= 2 ? 190 : branchStep === 3 ? 95 : 0}
                     className="transition-all duration-700"
                   />
-                  <path d="M 90 45 C 130 45, 130 135, 170 135 L 330 135 C 370 135, 370 45, 410 45" stroke="rgba(242,240,235,0.12)" strokeWidth="3" fill="none" strokeDasharray="4 4" />
+                  <path d="M 90 45 C 130 45, 130 135, 170 135 L 330 135 C 370 135, 370 45, 410 45" stroke="rgba(242,240,235,0.36)" strokeWidth="3" fill="none" strokeDasharray="4 4" />
                   <path
                     d="M 90 45 C 130 45, 130 135, 170 135 L 330 135 C 370 135, 370 45, 410 45"
                     stroke="#60A5FA"

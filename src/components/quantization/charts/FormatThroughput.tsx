@@ -38,7 +38,7 @@ export const FormatThroughput = () => {
                             >
                                 {label}
                             </text>
-                            <rect x={left} y={y + 6} width={barMaxW} height={20} rx={5} fill="#060607" stroke="rgba(242,240,235,0.08)" strokeWidth={1} />
+                            <rect x={left} y={y + 6} width={barMaxW} height={20} rx={5} fill="#060607" stroke="rgba(242,240,235,0.34)" strokeWidth={1.2} />
                             <rect x={left} y={y + 6} width={bw} height={20} rx={5} fill={colors[i]} fillOpacity={0.9}>
                                 <title>{`${label}: ${data[i]}× BF16`}</title>
                             </rect>
