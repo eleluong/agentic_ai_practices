@@ -62,28 +62,28 @@ export const DiffusionAnnealing = () => {
     };
 
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="rounded-2xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                 <div className="flex items-center gap-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 border border-rose-200 text-rose-600">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EF4444]/10 border border-[#EF4444]/30 text-[#EF4444]">
                         <Snowflake size={18} />
                     </span>
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">Diffusion Annealing Canvas</h3>
-                        <p className="text-[11px] text-slate-500 font-mono">Fixed-length noise → coherent text</p>
+                        <h3 className="text-sm font-bold text-[#F2F0EB]">Diffusion Annealing Canvas</h3>
+                        <p className="text-[11px] text-[#7E7A71] font-mono">Fixed-length noise → coherent text</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
                     <button
                         onClick={() => setPlaying((p) => !p)}
-                        className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer"
+                        className="nl-btn-primary px-3 py-1.5 text-[11px] flex items-center gap-1.5"
                     >
                         {playing ? <Pause size={13} /> : <Play size={13} />}
                         {playing ? 'Pause' : 'Anneal'}
                     </button>
                     <button
                         onClick={reset}
-                        className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold border border-slate-200 flex items-center gap-1.5 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-[#1E1E21] hover:bg-[#2A2A2E] text-[#B0ABA0] text-[11px] font-semibold border border-[rgba(242,240,235,0.08)] flex items-center gap-1.5 cursor-pointer"
                     >
                         <RotateCcw size={13} /> Reset
                     </button>
@@ -97,8 +97,8 @@ export const DiffusionAnnealing = () => {
                         <div
                             key={i}
                             className={`aspect-square rounded-md border flex items-center justify-center text-[11px] font-mono transition-all duration-500 ${isLocked
-                                ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-bold'
-                                : 'bg-rose-50 border-rose-200 text-rose-400'
+                                ? 'bg-[#4ADE80]/10 border-[#4ADE80]/30 text-[#4ADE80] font-bold'
+                                : 'bg-[#EF4444]/10 border-[#EF4444]/30 text-rose-400'
                                 }`}
                             title={`Position ${i} · ${isLocked ? 'locked' : 'noisy'}`}
                         >
@@ -109,7 +109,7 @@ export const DiffusionAnnealing = () => {
             </div>
 
             <div className="flex items-center gap-3 mb-4">
-                <span className="text-[10px] font-mono text-slate-400 w-20 shrink-0 flex items-center gap-1">
+                <span className="text-[10px] font-mono text-[#7E7A71] w-20 shrink-0 flex items-center gap-1">
                     <Thermometer size={11} /> STEP {step}/{TOTAL_STEPS}
                 </span>
                 <input
@@ -128,21 +128,21 @@ export const DiffusionAnnealing = () => {
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 text-xs">
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-slate-500 text-[10px] font-mono mb-1">LOCKED</div>
-                    <div className="text-emerald-600 font-mono font-bold">{lockedCount} / {CANVAS}</div>
+                <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                    <div className="text-[#7E7A71] text-[10px] font-mono mb-1">LOCKED</div>
+                    <div className="text-[#4ADE80] font-mono font-bold">{lockedCount} / {CANVAS}</div>
                 </div>
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-slate-500 text-[10px] font-mono mb-1">RE-NOISED</div>
-                    <div className="text-rose-600 font-mono font-bold">{CANVAS - lockedCount}</div>
+                <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                    <div className="text-[#7E7A71] text-[10px] font-mono mb-1">RE-NOISED</div>
+                    <div className="text-[#EF4444] font-mono font-bold">{CANVAS - lockedCount}</div>
                 </div>
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-slate-500 text-[10px] font-mono mb-1">PARALLEL</div>
-                    <div className="text-slate-900 font-mono font-bold">All {CANVAS}</div>
+                <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                    <div className="text-[#7E7A71] text-[10px] font-mono mb-1">PARALLEL</div>
+                    <div className="text-[#F2F0EB] font-mono font-bold">All {CANVAS}</div>
                 </div>
             </div>
 
-            <p className="mt-3 text-[11px] text-slate-500 leading-relaxed">
+            <p className="mt-3 text-[11px] text-[#7E7A71] leading-relaxed">
                 DiffusionGemma applies bidirectional attention across a fixed canvas. The EntropyBoundSampler locks
                 low-entropy (highly confident) tokens and re-noises the remainder, annealing hundreds of tokens simultaneously
                 into coherent text — breaking the one-token-per-step autoregressive bottleneck.

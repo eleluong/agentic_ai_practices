@@ -31,8 +31,8 @@ export const HardwareBalance = () => {
                     const y = yFor(t);
                     return (
                         <g key={t}>
-                            <line x1={x0} y1={y} x2={x0 + plotW} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-                            <text x={x0 - 10} y={y + 3} textAnchor="end" fontSize={9} fill="#64748b" fontFamily={CHART_FONT}>
+                            <line x1={x0} y1={y} x2={x0 + plotW} y2={y} stroke="rgba(242,240,235,0.10)" strokeWidth={1} />
+                            <text x={x0 - 10} y={y + 3} textAnchor="end" fontSize={9} fill="#7E7A71" fontFamily={CHART_FONT}>
                                 {t}
                             </text>
                         </g>
@@ -62,14 +62,14 @@ export const HardwareBalance = () => {
                                             <title>{`${label} · ${s.label}: ${raw}`}</title>
                                         </rect>
                                         {raw > 0 && (
-                                            <text x={x + barW / 2} y={y - 5} textAnchor="middle" fontSize={9} fill="#475569" fontFamily={CHART_FONT}>
+                                            <text x={x + barW / 2} y={y - 5} textAnchor="middle" fontSize={9} fill="#B0ABA0" fontFamily={CHART_FONT}>
                                                 {raw}
                                             </text>
                                         )}
                                     </g>
                                 );
                             })}
-                            <text x={center} y={y1 + 20} textAnchor="middle" fontSize={11} fill="#334155" fontFamily={CHART_FONT}>
+                            <text x={center} y={y1 + 20} textAnchor="middle" fontSize={11} fill="#B0ABA0" fontFamily={CHART_FONT}>
                                 {label}
                             </text>
                         </g>
@@ -81,11 +81,11 @@ export const HardwareBalance = () => {
                 {series.map((s) => (
                     <div key={s.label} className="flex items-center gap-2">
                         <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: s.color }} />
-                        <span className="text-[11px] text-slate-500">{s.label}</span>
+                        <span className="text-[11px] text-[#7E7A71]">{s.label}</span>
                     </div>
                 ))}
             </div>
-            <p className="mt-2 text-center text-[11px] text-slate-500">
+            <p className="mt-2 text-center text-[11px] text-[#7E7A71]">
                 H200 adds ~43% decode throughput at equal compute; B200 doubles bandwidth again to 8.0 TB/s.
                 B200's compute (and therefore its ridge) is not stated in the sources, so its ridge bar is omitted.
             </p>

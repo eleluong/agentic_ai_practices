@@ -71,11 +71,11 @@ export const KvMemoryLab = () => {
     const utilization = ((usedBlocks / BLOCK_COUNT) * 100).toFixed(0);
 
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="rounded-2xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                 <div>
-                    <h3 className="text-sm font-bold text-slate-900">KV Cache Memory Lab</h3>
-                    <p className="text-[11px] text-slate-500">Watch fragmentation disappear and prefixes get shared.</p>
+                    <h3 className="text-sm font-bold text-[#F2F0EB]">KV Cache Memory Lab</h3>
+                    <p className="text-[11px] text-[#7E7A71]">Watch fragmentation disappear and prefixes get shared.</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     {modes.map((m) => {
@@ -87,8 +87,8 @@ export const KvMemoryLab = () => {
                                 onClick={() => setMode(m.id)}
                                 aria-pressed={active}
                                 className={`px-3 py-1.5 rounded-lg border text-[11px] font-semibold transition flex items-center gap-1.5 cursor-pointer ${active
-                                    ? 'bg-blue-600 border-blue-600 text-white'
-                                    : 'bg-white border-slate-200 text-slate-600 hover:border-blue-300'
+                                    ? 'bg-[#C9A84C] border-[#C9A84C] text-[#0C0C0E]'
+                                    : 'bg-[#161618] border-[rgba(242,240,235,0.08)] text-[#B0ABA0] hover:border-[#C9A84C]/50'
                                     }`}
                                 title={m.desc}
                             >
@@ -105,7 +105,7 @@ export const KvMemoryLab = () => {
                 {allocation.map((color, i) => (
                     <div
                         key={i}
-                        className={`aspect-square rounded-md border flex items-center justify-center text-[9px] font-mono transition ${color ? 'border-transparent text-white' : 'bg-slate-50 border-dashed border-slate-200 text-slate-400'
+                        className={`aspect-square rounded-md border flex items-center justify-center text-[9px] font-mono transition ${color ? 'border-transparent text-[#0C0C0E] font-bold' : 'bg-[#060607] border-dashed border-[rgba(242,240,235,0.08)] text-[#7E7A71]'
                             }`}
                         style={color ? { backgroundColor: color, opacity: 0.85 } : undefined}
                         title={color ? `Block ${i}` : `Block ${i} · free`}
@@ -119,7 +119,7 @@ export const KvMemoryLab = () => {
                 {SEQS.map((s) => (
                     <div key={s.id} className="flex items-center gap-2">
                         <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: s.color }} />
-                        <span className="text-[11px] text-slate-500">
+                        <span className="text-[11px] text-[#7E7A71]">
                             {mode === 'radix' && s.prefix ? `${s.label} (shared prefix)` : s.label}
                         </span>
                     </div>
@@ -127,23 +127,23 @@ export const KvMemoryLab = () => {
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 text-xs">
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-slate-500 text-[10px] font-mono mb-1">BLOCKS USED</div>
-                    <div className="text-slate-900 font-mono font-bold">{usedBlocks} / {BLOCK_COUNT}</div>
+                <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                    <div className="text-[#7E7A71] text-[10px] font-mono mb-1">BLOCKS USED</div>
+                    <div className="text-[#F2F0EB] font-mono font-bold">{usedBlocks} / {BLOCK_COUNT}</div>
                 </div>
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-slate-500 text-[10px] font-mono mb-1">UTILIZATION</div>
-                    <div className="text-emerald-600 font-mono font-bold">{utilization}%</div>
+                <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                    <div className="text-[#7E7A71] text-[10px] font-mono mb-1">UTILIZATION</div>
+                    <div className="text-[#4ADE80] font-mono font-bold">{utilization}%</div>
                 </div>
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-slate-500 text-[10px] font-mono mb-1">INTERNAL SLACK</div>
-                    <div className={`font-mono font-bold ${slackPct ? 'text-rose-600' : 'text-emerald-600'}`}>
+                <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                    <div className="text-[#7E7A71] text-[10px] font-mono mb-1">INTERNAL SLACK</div>
+                    <div className={`font-mono font-bold ${slackPct ? 'text-[#EF4444]' : 'text-[#4ADE80]'}`}>
                         ~{slackPct}%
                     </div>
                 </div>
             </div>
 
-            <p className="mt-3 text-[11px] text-slate-500 leading-relaxed">
+            <p className="mt-3 text-[11px] text-[#7E7A71] leading-relaxed">
                 {mode === 'paged' &&
                     'Static contiguous allocation wastes 60–80% of VRAM on unused slack. Fixed-size blocks allocated on demand lift utilization to ~96% and unlock 2–4× larger batches.'}
                 {mode === 'radix' &&

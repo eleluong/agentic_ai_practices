@@ -9,7 +9,7 @@ import { ArrowRight, Check, X } from 'lucide-react';
  */
 
 const Caption: FC<{ children: ReactNode }> = ({ children }) => (
-    <p className="text-[11px] text-slate-500 leading-relaxed mt-3">{children}</p>
+    <p className="text-[11px] text-[#7E7A71] leading-relaxed mt-3">{children}</p>
 );
 
 const Label: FC<{ children: ReactNode; className?: string }> = ({ children, className = '' }) => (
@@ -22,60 +22,60 @@ const Label: FC<{ children: ReactNode; className?: string }> = ({ children, clas
 export const DisaggregationDiagram: FC = () => (
     <div>
         <div className="flex flex-col sm:flex-row items-stretch gap-2">
-            <div className="flex-1 rounded-xl border border-amber-200 bg-amber-50/70 p-3">
-                <Label className="text-amber-700">PREFILL POOL · FLOP-BOUND</Label>
+            <div className="flex-1 rounded-xl border border-[#FBBF24]/30 bg-[#FBBF24]/10/70 p-3">
+                <Label className="text-[#FBBF24]">PREFILL POOL · FLOP-BOUND</Label>
                 <div className="flex flex-wrap gap-1">
                     {Array.from({ length: 10 }).map((_, i) => (
                         <span key={i} className="h-5 w-2.5 rounded-sm bg-amber-400" />
                     ))}
                 </div>
-                <div className="text-[9px] text-slate-500 mt-2">long prompt → one compute-heavy pass</div>
+                <div className="text-[9px] text-[#7E7A71] mt-2">long prompt → one compute-heavy pass</div>
             </div>
 
             <div className="flex sm:flex-col items-center justify-center px-2 py-1">
                 <svg width="40" height="16" viewBox="0 0 40 16" aria-hidden="true">
                     <line x1="2" y1="8" x2="29" y2="8" stroke="#64748b" strokeWidth="2" strokeDasharray="4 3" />
-                    <polygon points="29,3 40,8 29,13" fill="#64748b" />
+                    <polygon points="29,3 40,8 29,13" fill="#7E7A71" />
                 </svg>
-                <span className="text-[9px] font-mono text-slate-500 text-center leading-tight">
+                <span className="text-[9px] font-mono text-[#7E7A71] text-center leading-tight">
                     KV stream
                     <br />
                     NVLink / RDMA
                 </span>
             </div>
 
-            <div className="flex-1 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
-                <Label className="text-emerald-700">DECODE POOL · BANDWIDTH-BOUND</Label>
+            <div className="flex-1 rounded-xl border border-[#4ADE80]/30 bg-[#4ADE80]/10/70 p-3">
+                <Label className="text-[#4ADE80]">DECODE POOL · BANDWIDTH-BOUND</Label>
                 <div className="flex flex-wrap gap-1">
                     {Array.from({ length: 10 }).map((_, i) => (
                         <span key={i} className="h-5 w-2.5 rounded-sm bg-emerald-400" />
                     ))}
                 </div>
-                <div className="text-[9px] text-slate-500 mt-2">one token at a time, streaming KV</div>
+                <div className="text-[9px] text-[#7E7A71] mt-2">one token at a time, streaming KV</div>
             </div>
         </div>
 
-        <div className="mt-2 rounded-xl border border-purple-200 bg-purple-50/70 p-3">
-            <Label className="text-purple-700">GPU-LESS RENDER TIER · CPU ONLY</Label>
-            <div className="flex items-center gap-2 flex-wrap text-[9px] font-mono text-slate-600">
+        <div className="mt-2 rounded-xl border border-purple-200 bg-[#C9A84C]/12/70 p-3">
+            <Label className="text-[#C9A84C]">GPU-LESS RENDER TIER · CPU ONLY</Label>
+            <div className="flex items-center gap-2 flex-wrap text-[9px] font-mono text-[#B0ABA0]">
                 <span className="px-2 py-1 rounded bg-purple-100 border border-purple-300">/render → token IDs</span>
-                <span className="text-slate-400">→</span>
+                <span className="text-[#7E7A71]">→</span>
                 <span className="px-2 py-1 rounded bg-emerald-100 border border-emerald-300">/generate (GPU)</span>
-                <span className="text-slate-400">→</span>
+                <span className="text-[#7E7A71]">→</span>
                 <span className="px-2 py-1 rounded bg-purple-100 border border-purple-300">/derender → response</span>
             </div>
         </div>
 
-        <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3">
-            <Label className="text-slate-400">CHUNKED PREFILL · SAME GPU, INTERLEAVED</Label>
+        <div className="mt-3 rounded-xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-3">
+            <Label className="text-[#7E7A71]">CHUNKED PREFILL · SAME GPU, INTERLEAVED</Label>
             <div className="flex items-end gap-1 h-12">
                 {['c', 'D', 'c', 'D', 'c', 'D', 'c', 'D'].map((x, i) => (
                     <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
                         <div
-                            className={`w-full rounded-t ${x === 'c' ? 'bg-amber-400' : 'bg-slate-300'}`}
+                            className={`w-full rounded-t ${x === 'c' ? 'bg-[#FBBF24]' : 'bg-[rgba(242,240,235,0.22)]'}`}
                             style={{ height: x === 'c' ? '75%' : '42%' }}
                         />
-                        <span className="text-[8px] font-mono text-slate-400 mt-0.5">{x}</span>
+                        <span className="text-[8px] font-mono text-[#7E7A71] mt-0.5">{x}</span>
                     </div>
                 ))}
             </div>
@@ -94,25 +94,25 @@ export const DisaggregationDiagram: FC = () => (
 /* ------------------------------------------------------------------ */
 export const QuantizationDiagram: FC = () => (
     <div className="space-y-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
-            <Label className="text-slate-400">MEMORY FOOTPRINT PER WEIGHT</Label>
+        <div className="rounded-xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-3 space-y-2">
+            <Label className="text-[#7E7A71]">MEMORY FOOTPRINT PER WEIGHT</Label>
             {[
                 { name: 'FP16', width: '100%', color: '#94a3b8', note: '16-bit' },
                 { name: 'FP8', width: '50%', color: '#06b6d4', note: '8-bit' },
                 { name: 'NVFP4', width: '25%', color: '#3b82f6', note: '4× smaller' },
             ].map((r) => (
                 <div key={r.name} className="flex items-center gap-2">
-                    <span className="w-12 text-[10px] font-mono text-slate-500">{r.name}</span>
-                    <div className="flex-1 h-4 rounded bg-slate-100 overflow-hidden">
+                    <span className="w-12 text-[10px] font-mono text-[#7E7A71]">{r.name}</span>
+                    <div className="flex-1 h-4 rounded bg-[#1E1E21] overflow-hidden">
                         <div className="h-full rounded" style={{ width: r.width, backgroundColor: r.color }} />
                     </div>
-                    <span className="w-16 text-right text-[10px] font-mono text-slate-500">{r.note}</span>
+                    <span className="w-16 text-right text-[10px] font-mono text-[#7E7A71]">{r.note}</span>
                 </div>
             ))}
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-3">
-            <Label className="text-slate-400">NVFP4 MICROSCALING · 16×16 BLOCK</Label>
+        <div className="rounded-xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-3">
+            <Label className="text-[#7E7A71]">NVFP4 MICROSCALING · 16×16 BLOCK</Label>
             <div className="flex items-center gap-4 flex-wrap">
                 <div className="grid grid-cols-4 gap-0.5">
                     {Array.from({ length: 16 }).map((_, i) => (
@@ -122,7 +122,7 @@ export const QuantizationDiagram: FC = () => (
                         />
                     ))}
                 </div>
-                <div className="text-[9px] text-slate-500 leading-tight space-y-1">
+                <div className="text-[9px] text-[#7E7A71] leading-tight space-y-1">
                     <div className="flex items-center gap-1.5">
                         <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" /> top-1% salient weight kept high-precision (AWQ)
                     </div>
@@ -132,10 +132,10 @@ export const QuantizationDiagram: FC = () => (
                 </div>
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
-                <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-cyan-50 border border-cyan-200 text-cyan-700">
+                <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#60A5FA]/10 border border-[#60A5FA]/30 text-[#60A5FA]">
                     local FP8 scale / block
                 </span>
-                <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-700">
+                <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#C9A84C]/12 border border-[#C9A84C]/35 text-[#C9A84C]">
                     global FP32 scale
                 </span>
             </div>
@@ -161,11 +161,11 @@ export const SpeculativeDiagram: FC = () => {
     ];
     return (
         <div className="space-y-3">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
-                <Label className="text-emerald-700">DRAFT MODEL · 4 TOKENS IN 1 PASS</Label>
+            <div className="rounded-xl border border-[#4ADE80]/30 bg-[#4ADE80]/10/60 p-3">
+                <Label className="text-[#4ADE80]">DRAFT MODEL · 4 TOKENS IN 1 PASS</Label>
                 <div className="flex flex-wrap gap-2">
                     {draft.map((d) => (
-                        <span key={d.t} className="px-2 py-1 rounded bg-white border border-emerald-200 text-[11px] font-mono text-slate-700">
+                        <span key={d.t} className="px-2 py-1 rounded bg-[#161618] border border-[#4ADE80]/30 text-[11px] font-mono text-[#B0ABA0]">
                             {d.t}
                         </span>
                     ))}
@@ -179,13 +179,13 @@ export const SpeculativeDiagram: FC = () => {
                 </svg>
             </div>
 
-            <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-3">
-                <Label className="text-blue-700">TARGET MODEL · PARALLEL VERIFY (ONE FORWARD PASS)</Label>
+            <div className="rounded-xl border border-[#60A5FA]/30 bg-[#60A5FA]/10/60 p-3">
+                <Label className="text-[#60A5FA]">TARGET MODEL · PARALLEL VERIFY (ONE FORWARD PASS)</Label>
                 <div className="flex flex-wrap gap-2">
                     {draft.map((d) => (
                         <span
                             key={d.t}
-                            className={`px-2 py-1 rounded border text-[11px] font-mono flex items-center gap-1 ${d.ok ? 'bg-emerald-100 border-emerald-300 text-emerald-700' : 'bg-rose-100 border-rose-300 text-rose-700'
+                            className={`px-2 py-1 rounded border text-[11px] font-mono flex items-center gap-1 ${d.ok ? 'bg-emerald-100 border-emerald-300 text-[#4ADE80]' : 'bg-rose-100 border-rose-300 text-[#EF4444]'
                                 }`}
                         >
                             {d.t} {d.ok ? <Check size={11} /> : <X size={11} />}
@@ -194,16 +194,16 @@ export const SpeculativeDiagram: FC = () => {
                 </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-                <Label className="text-slate-400">REJECTED TOKEN → RESIDUAL RESAMPLE (LOSSLESS)</Label>
-                <div className="flex items-center gap-2 flex-wrap text-[11px] font-mono text-slate-600">
-                    <span className="px-2 py-1 rounded bg-rose-50 border border-rose-200 text-rose-600">"fox" ✗</span>
-                    <ArrowRight size={14} className="text-slate-400" />
-                    <span className="px-2 py-1 rounded bg-slate-900 text-slate-100">
+            <div className="rounded-xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-3">
+                <Label className="text-[#7E7A71]">REJECTED TOKEN → RESIDUAL RESAMPLE (LOSSLESS)</Label>
+                <div className="flex items-center gap-2 flex-wrap text-[11px] font-mono text-[#B0ABA0]">
+                    <span className="px-2 py-1 rounded bg-[#EF4444]/10 border border-[#EF4444]/30 text-[#EF4444]">"fox" ✗</span>
+                    <ArrowRight size={14} className="text-[#7E7A71]" />
+                    <span className="px-2 py-1 rounded bg-[#060607] border border-[rgba(242,240,235,0.08)] text-[#F2F0EB]">
                         p′(x) = max(0, p−q) / Σ max(0, p−q)
                     </span>
-                    <ArrowRight size={14} className="text-slate-400" />
-                    <span className="px-2 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-700">
+                    <ArrowRight size={14} className="text-[#7E7A71]" />
+                    <span className="px-2 py-1 rounded bg-[#4ADE80]/10 border border-[#4ADE80]/30 text-[#4ADE80]">
                         "fox" → "jumps"
                     </span>
                 </div>
@@ -230,14 +230,14 @@ export const SamplingDiagram: FC = () => {
             <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
                 {steps.map((s, i) => (
                     <Fragment key={s}>
-                        <span className="px-2 py-1 rounded bg-slate-100 border border-slate-200 text-slate-600">{s}</span>
-                        {i < steps.length - 1 && <ArrowRight size={12} className="text-slate-400" />}
+                        <span className="px-2 py-1 rounded bg-[#1E1E21] border border-[rgba(242,240,235,0.08)] text-[#B0ABA0]">{s}</span>
+                        {i < steps.length - 1 && <ArrowRight size={12} className="text-[#7E7A71]" />}
                     </Fragment>
                 ))}
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-                <Label className="text-slate-400">TRUNCATED VOCABULARY BEFORE THE DRAW</Label>
+            <div className="rounded-xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-3">
+                <Label className="text-[#7E7A71]">TRUNCATED VOCABULARY BEFORE THE DRAW</Label>
                 <div className="flex items-end gap-1 h-28">
                     {probs.map((p, i) => (
                         <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
@@ -249,13 +249,13 @@ export const SamplingDiagram: FC = () => {
                     ))}
                 </div>
                 <div className="flex justify-between text-[9px] font-mono mt-1.5">
-                    <span className="text-purple-600">kept — nucleus / top-k / min-p</span>
-                    <span className="text-slate-400">masked → −∞</span>
+                    <span className="text-[#C9A84C]">kept — nucleus / top-k / min-p</span>
+                    <span className="text-[#7E7A71]">masked → −∞</span>
                 </div>
                 <div className="flex flex-wrap gap-2 mt-2 text-[9px] font-mono">
-                    <span className="px-2 py-0.5 rounded bg-cyan-50 border border-cyan-200 text-cyan-700">{'T < 1 sharpens'}</span>
-                    <span className="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-700">{'T > 1 flattens'}</span>
-                    <span className="px-2 py-0.5 rounded bg-slate-900 text-slate-100">T = 0 → argmax</span>
+                    <span className="px-2 py-0.5 rounded bg-[#60A5FA]/10 border border-[#60A5FA]/30 text-[#60A5FA]">{'T < 1 sharpens'}</span>
+                    <span className="px-2 py-0.5 rounded bg-[#FBBF24]/10 border border-[#FBBF24]/30 text-[#FBBF24]">{'T > 1 flattens'}</span>
+                    <span className="px-2 py-0.5 rounded bg-[#060607] border border-[rgba(242,240,235,0.08)] text-[#F2F0EB]">T = 0 → argmax</span>
                 </div>
             </div>
 
@@ -275,41 +275,41 @@ export const ConstrainedDiagram: FC = () => {
     const states = ['{', '"key"', ':', 'value', '}', 'END'];
     return (
         <div className="space-y-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-3 overflow-x-auto">
-                <Label className="text-slate-400">DFA STATE TRACKER · CURRENT STATE DRIVES THE MASK</Label>
+            <div className="rounded-xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-3 overflow-x-auto">
+                <Label className="text-[#7E7A71]">DFA STATE TRACKER · CURRENT STATE DRIVES THE MASK</Label>
                 <div className="flex items-center gap-1.5 min-w-max">
                     {states.map((s, i) => (
                         <Fragment key={s}>
                             <span
                                 className={`px-2 py-1 rounded-lg text-[11px] font-mono border ${s === 'END'
-                                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                                    : 'bg-indigo-50 border-indigo-200 text-indigo-700'
+                                    ? 'bg-[#4ADE80]/10 border-emerald-300 text-[#4ADE80]'
+                                    : 'bg-[#C9A84C]/12 border-[#C9A84C]/35 text-[#C9A84C]'
                                     }`}
                             >
                                 {s}
                             </span>
-                            {i < states.length - 1 && <ArrowRight size={13} className="text-slate-400" />}
+                            {i < states.length - 1 && <ArrowRight size={13} className="text-[#7E7A71]" />}
                         </Fragment>
                     ))}
                 </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-                <Label className="text-slate-400">VOCABULARY MASK AT THE CURRENT STATE</Label>
+            <div className="rounded-xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-3">
+                <Label className="text-[#7E7A71]">VOCABULARY MASK AT THE CURRENT STATE</Label>
                 <div className="flex gap-1.5 flex-wrap">
-                    <span className="px-2 py-1 rounded bg-emerald-50 border border-emerald-300 text-emerald-700 text-[11px] font-mono">
+                    <span className="px-2 py-1 rounded bg-[#4ADE80]/10 border border-emerald-300 text-[#4ADE80] text-[11px] font-mono">
                         : valid
                     </span>
-                    <span className="px-2 py-1 rounded bg-emerald-50 border border-emerald-300 text-emerald-700 text-[11px] font-mono">
+                    <span className="px-2 py-1 rounded bg-[#4ADE80]/10 border border-emerald-300 text-[#4ADE80] text-[11px] font-mono">
                         ,] valid
                     </span>
-                    <span className="px-2 py-1 rounded bg-slate-100 border border-slate-200 text-slate-400 text-[11px] font-mono line-through">
+                    <span className="px-2 py-1 rounded bg-[#1E1E21] border border-[rgba(242,240,235,0.08)] text-[#7E7A71] text-[11px] font-mono line-through">
                         the −∞
                     </span>
-                    <span className="px-2 py-1 rounded bg-slate-100 border border-slate-200 text-slate-400 text-[11px] font-mono line-through">
+                    <span className="px-2 py-1 rounded bg-[#1E1E21] border border-[rgba(242,240,235,0.08)] text-[#7E7A71] text-[11px] font-mono line-through">
                         cat −∞
                     </span>
-                    <span className="px-2 py-1 rounded bg-slate-100 border border-slate-200 text-slate-400 text-[11px] font-mono line-through">
+                    <span className="px-2 py-1 rounded bg-[#1E1E21] border border-[rgba(242,240,235,0.08)] text-[#7E7A71] text-[11px] font-mono line-through">
                         {'{'} −∞
                     </span>
                 </div>

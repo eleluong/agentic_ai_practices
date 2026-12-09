@@ -1,373 +1,315 @@
-import { ShieldCheck, Cpu, Zap, ArrowRight, Activity, Code, Server, Bot, MessageSquare, Workflow, Bug, Binary, Gauge } from 'lucide-react';
+import { ArrowRight, Compass, Cpu, Layers, Search, ShieldCheck, Workflow } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { translations } from '../data/translations';
+import { HUB_REGISTRY, LAYER_META, READING_PATHS, type HubId, type StackLayer } from '../data/hubRegistry';
+import type { AppView } from '../utils/router';
 
 interface PortalLandingProps {
-  onSelectTopic: (topic: 'governance' | 'optimization' | 'patterns' | 'agentic' | 'debug' | 'quantization' | 'inference') => void;
+  onSelectTopic: (topic: AppView) => void;
+  onOpenPalette?: () => void;
 }
 
-export const PortalLanding = ({ onSelectTopic }: PortalLandingProps) => {
+const LAYER_ORDER: StackLayer[] = ['systems', 'orchestration', 'governance'];
+
+const LAYER_ICONS: Record<StackLayer, typeof Cpu> = {
+  systems: Cpu,
+  orchestration: Workflow,
+  governance: ShieldCheck,
+};
+
+export const PortalLanding = ({ onSelectTopic, onOpenPalette }: PortalLandingProps) => {
   const { lang } = useLanguage();
-  const t = translations[lang];
+
+  const scrollToLayer = (layer: StackLayer) => {
+    const el = document.getElementById(`layer-${layer}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10">
-      {/* Hero Section */}
-      <div className="text-center max-w-4xl mx-auto mb-16 pt-8">
-        <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600 border border-indigo-100 uppercase tracking-widest inline-flex items-center mb-6">
-          <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full mr-1.5 animate-pulse"></span>
-          {t.portal.tag}
-        </span>
-        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-slate-900 via-slate-800 to-slate-700 leading-tight">
-          {t.portal.title}
-        </h1>
-        <p className="mt-6 text-lg sm:text-xl text-slate-600 leading-relaxed max-w-3xl mx-auto font-normal">
-          {t.portal.subtitle}
-        </p>
-      </div>
+    <div className="relative z-10 space-y-16 pb-8">
+      {/* NoirLuxe Hero */}
+      <section className="pt-6 pb-10 border-b border-[rgba(242,240,235,0.08)]">
+        <div className="max-w-4xl">
+          <span className="nl-status-premium inline-flex items-center gap-2 mb-5">
+            {lang === 'vi'
+              ? 'CẨM NANG KỸ THUẬT AI THỰC CHIẾN · 2026'
+              : 'PRODUCTION AI ENGINEERING HANDBOOK · 2026'}
+          </span>
 
-      {/* Grid Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Card 1: AI Governance */}
-        <div
-          onClick={() => onSelectTopic('governance')}
-          className="group relative bg-white/80 border border-slate-200/80 rounded-2xl p-8 hover:border-indigo-400 hover:shadow-xl hover:shadow-indigo-500/5 transition duration-300 flex flex-col justify-between cursor-pointer min-h-[420px]"
-        >
-          {/* Active Gradient Border Effect */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/5 to-indigo-500/5 opacity-0 group-hover:opacity-100 transition duration-300 rounded-2xl pointer-events-none"></div>
+          <h1 className="font-display text-[44px] sm:text-[58px] font-bold leading-[1.15] text-[#F2F0EB]">
+            {lang === 'vi' ? 'Bản đồ Thống nhất Kỹ thuật AI' : 'Universal AI Practices Hub'}
+          </h1>
 
-          <div>
-            <div className="w-12 h-12 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20 mb-6 group-hover:scale-110 transition duration-300">
-              <ShieldCheck className="w-6 h-6 text-white" />
-            </div>
+          <p className="mt-5 text-[16px] sm:text-[17px] font-light leading-[1.65] text-[#B0ABA0] max-w-3xl">
+            {lang === 'vi'
+              ? 'Bảy chuyên đề kỹ thuật được hợp nhất thành một kiến trúc 3 tầng mạch lạc — từ phần cứng lượng tử hóa và hệ thống suy luận tốc độ cao, đến điều phối agent ổn định, truy vết OpenTelemetry/MAST và khung quản trị rủi ro biên giới.'
+              : 'Seven engineering disciplines unified into one coherent 3-layer production stack — from NVFP4 silicon quantization and roofline-optimal serving, through bounded agentic workflows and MAST/OpenTelemetry reliability, up to frontier safety and EU AI Act governance.'}
+          </p>
 
-            <h2 className="text-2xl font-bold text-slate-900 tracking-tight group-hover:text-indigo-600 transition">
-              {t.portal.govCardTitle}
-            </h2>
-            <p className="mt-3 text-slate-500 text-sm leading-relaxed">
-              {t.portal.govCardDesc}
-            </p>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={() => scrollToLayer('systems')}
+              className="nl-btn-primary h-12 px-8 text-[15px] inline-flex items-center gap-2"
+            >
+              <span>{lang === 'vi' ? 'Khám phá Kiến trúc 3 Tầng' : 'Explore the 3-Layer Stack'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
 
-            {/* Micro-visualizer */}
-            <div className="mt-6 border-t border-slate-100 pt-6 space-y-3">
-              <div className="flex justify-between items-center text-xs font-semibold text-slate-400">
-                <span>{t.portal.govCardVisualizer}</span>
-                <span className="text-indigo-600">{t.portal.govCardActive}</span>
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100">
-                  <span className="font-medium">{t.portal.govCardGoogle}</span>
-                  <span className="px-1.5 py-0.5 bg-blue-50 text-blue-600 text-[10px] rounded font-bold">L1 - L4</span>
-                </div>
-                <div className="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100">
-                  <span className="font-medium">{t.portal.govCardAnthropic}</span>
-                  <span className="px-1.5 py-0.5 bg-amber-50 text-amber-600 text-[10px] rounded font-bold">ASL Tiers</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-8 flex items-center text-indigo-600 font-bold text-sm group-hover:translate-x-1 transition duration-150">
-            <span>{t.portal.govCardExplore}</span>
-            <ArrowRight className="w-4 h-4 ml-2" />
+            {onOpenPalette && (
+              <button
+                type="button"
+                onClick={onOpenPalette}
+                className="nl-btn-secondary h-12 px-7 text-[15px] inline-flex items-center gap-2"
+              >
+                <Search className="w-4 h-4" />
+                <span>{lang === 'vi' ? 'Tra cứu nhanh (⌘K)' : 'Quick Jump (⌘K)'}</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Card 2: AI Optimization */}
-        <div
-          onClick={() => onSelectTopic('optimization')}
-          className="group relative bg-white/80 border border-slate-200/80 rounded-2xl p-8 hover:border-emerald-400 hover:shadow-xl hover:shadow-emerald-500/5 transition duration-300 flex flex-col justify-between cursor-pointer min-h-[420px]"
-        >
-          {/* Active Gradient Border Effect */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-emerald-500/5 to-teal-500/5 opacity-0 group-hover:opacity-100 transition duration-300 rounded-2xl pointer-events-none"></div>
-
-          <div>
-            <div className="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/20 mb-6 group-hover:scale-110 transition duration-300">
-              <Cpu className="w-6 h-6 text-white" />
+        {/* Interactive 3-Layer Architecture Map */}
+        <div className="mt-12 nl-card-elevated">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-4 border-b border-[rgba(242,240,235,0.08)]">
+            <div className="flex items-center gap-2.5">
+              <Layers className="w-4 h-4 text-[#C9A84C]" />
+              <span className="nl-label text-[#F2F0EB]">
+                {lang === 'vi'
+                  ? 'BẢN ĐỒ KIẾN TRÚC 3 TẦNG LIÊN KẾT'
+                  : 'INTERACTIVE 3-LAYER ARCHITECTURE MAP'}
+              </span>
             </div>
-
-            <h2 className="text-2xl font-bold text-slate-900 tracking-tight group-hover:text-emerald-600 transition">
-              {t.portal.optCardTitle}
-            </h2>
-            <p className="mt-3 text-slate-500 text-sm leading-relaxed">
-              {t.portal.optCardDesc}
-            </p>
-
-            {/* Micro-visualizer */}
-            <div className="mt-6 border-t border-slate-100 pt-6 space-y-3">
-              <div className="flex justify-between items-center text-xs font-semibold text-slate-400">
-                <span>{t.portal.optCardVisualizer}</span>
-                <span className="text-emerald-600">{t.portal.optCardActive}</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-[10px] font-bold text-slate-500 text-center">
-                <div className="bg-slate-50 border border-slate-100 rounded-lg p-2 flex flex-col items-center justify-center">
-                  <Server className="w-4 h-4 text-emerald-500 mb-1" />
-                  <span>{t.portal.optCardVllm}</span>
-                </div>
-                <div className="bg-slate-50 border border-slate-100 rounded-lg p-2 flex flex-col items-center justify-center">
-                  <Activity className="w-4 h-4 text-teal-500 mb-1" />
-                  <span>{t.portal.optCardQuant}</span>
-                </div>
-              </div>
-            </div>
+            <span className="text-[12px] font-mono text-[#7E7A71]">
+              {lang === 'vi' ? 'Nhấn vào từng mô-đun để đi thẳng' : 'Select any module to jump directly'}
+            </span>
           </div>
 
-          <div className="mt-8 flex items-center text-emerald-600 font-bold text-sm group-hover:translate-x-1 transition duration-150">
-            <span>{t.portal.optCardExplore}</span>
-            <ArrowRight className="w-4 h-4 ml-2" />
+          <div className="space-y-3">
+            {[...LAYER_ORDER].reverse().map((layerKey) => {
+              const meta = LAYER_META[layerKey];
+              const Icon = LAYER_ICONS[layerKey];
+              const hubs = HUB_REGISTRY.filter((h) => h.layer === layerKey);
+
+              return (
+                <div
+                  key={layerKey}
+                  className="nl-sunken p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                >
+                  <div className="flex items-start gap-3 min-w-0 lg:w-72 shrink-0">
+                    <div className="w-8 h-8 rounded-[6px] bg-[#161618] border border-[#C9A84C]/40 flex items-center justify-center shrink-0 mt-0.5">
+                      <Icon className="w-4 h-4 text-[#C9A84C]" />
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-mono uppercase tracking-[1px] text-[#C9A84C]">
+                        {lang === 'vi' ? meta.labelVi : meta.label}
+                      </div>
+                      <div className="text-[13px] font-light text-[#B0ABA0] mt-0.5">
+                        {lang === 'vi' ? meta.subtitleVi : meta.subtitle}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {hubs.map((hub) => (
+                      <button
+                        key={hub.id}
+                        type="button"
+                        onClick={() => onSelectTopic(hub.id)}
+                        className={`text-left px-3.5 py-2.5 rounded-[8px] border transition cursor-pointer flex items-center justify-between gap-2 group ${
+                          hubs.length === 1
+                            ? 'sm:col-span-3 bg-[#161618] border-[#C9A84C]/50 hover:border-[#C9A84C]'
+                            : 'bg-[#161618] border-[rgba(242,240,235,0.08)] hover:border-[#C9A84C]'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[13px] font-medium text-[#F2F0EB] group-hover:text-[#C9A84C] truncate transition">
+                            {lang === 'vi' ? hub.shortTitleVi : hub.shortTitle}
+                          </div>
+                          <div className="text-[11px] font-mono text-[#7E7A71] truncate">
+                            {hub.metrics[0]}
+                          </div>
+                        </div>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#7E7A71] group-hover:text-[#C9A84C] shrink-0 transition" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
+      </section>
 
-        {/* Card 3: Mini Patterns for Stable AI Workflows */}
-        <div
-          onClick={() => onSelectTopic('patterns')}
-          className="group relative bg-white/80 border border-slate-200/80 rounded-2xl p-8 hover:border-purple-400 hover:shadow-xl hover:shadow-purple-500/5 transition duration-300 flex flex-col justify-between cursor-pointer min-h-[420px]"
-        >
-          {/* Active Gradient Border Effect */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/5 via-indigo-500/5 to-blue-500/5 opacity-0 group-hover:opacity-100 transition duration-300 rounded-2xl pointer-events-none"></div>
+      {/* Grouped Layer Bands */}
+      {LAYER_ORDER.map((layerKey) => {
+        const meta = LAYER_META[layerKey];
+        const hubs = HUB_REGISTRY.filter((h) => h.layer === layerKey);
+        const isGovernance = layerKey === 'governance';
 
-          <div>
-            <div className="w-12 h-12 bg-gradient-to-tr from-blue-600 via-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20 mb-6 group-hover:scale-110 transition duration-300">
-              <Zap className="w-6 h-6 text-white" />
+        return (
+          <section key={layerKey} id={`layer-${layerKey}`} className="scroll-mt-24 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+              <div>
+                <span className="text-[11px] font-mono uppercase tracking-[1.2px] text-[#C9A84C] block mb-1.5">
+                  {lang === 'vi' ? meta.labelVi : meta.label}
+                </span>
+                <h2 className="font-display text-[32px] font-bold leading-[1.25] text-[#F2F0EB]">
+                  {lang === 'vi' ? meta.subtitleVi : meta.subtitle}
+                </h2>
+                <p className="text-[15px] font-light text-[#B0ABA0] mt-1.5 max-w-3xl">
+                  {lang === 'vi' ? meta.questionVi : meta.question}
+                </p>
+              </div>
+              <span className="text-[11px] font-mono text-[#7E7A71] border border-[rgba(242,240,235,0.08)] rounded-full px-3 py-1 self-start md:self-auto">
+                {hubs.length} {hubs.length === 1 ? 'Hub' : 'Hubs'}
+              </span>
             </div>
 
-            <h2 className="text-2xl font-bold text-slate-900 tracking-tight group-hover:text-purple-600 transition">
-              {t.portal.patternsCardTitle}
-            </h2>
-            <p className="mt-3 text-slate-500 text-sm leading-relaxed">
-              {t.portal.patternsCardDesc}
-            </p>
+            <div
+              className={`grid grid-cols-1 gap-6 ${
+                isGovernance ? 'md:grid-cols-1' : 'md:grid-cols-3'
+              }`}
+            >
+              {hubs.map((hub) => (
+                <div
+                  key={hub.id}
+                  onClick={() => onSelectTopic(hub.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') onSelectTopic(hub.id);
+                  }}
+                  className={`${
+                    isGovernance ? 'nl-card-elevated' : 'nl-card'
+                  } hover:border-[#C9A84C] hover:shadow-[0_0_16px_rgba(201,168,76,0.16)] transition duration-200 flex flex-col justify-between cursor-pointer group`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                      <span className="text-[11px] font-mono uppercase tracking-[1px] text-[#C9A84C]">
+                        Layer {hub.layerNum}
+                      </span>
+                      <span className="nl-status-active">Active</span>
+                    </div>
 
-            {/* Micro-visualizer */}
-            <div className="mt-6 border-t border-slate-100 pt-6 space-y-3">
-              <div className="flex justify-between items-center text-xs font-semibold text-slate-400">
-                <span>{t.portal.patternsCardVisualizer}</span>
-                <span className="text-purple-600">{t.portal.patternsCardActive}</span>
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100">
-                  <span className="font-medium">{t.portal.patternsCardDivide}</span>
-                  <span className="px-1.5 py-0.5 bg-blue-50 text-blue-600 text-[10px] rounded font-bold">P1 - P3</span>
+                    <h3 className="font-display text-[26px] font-bold leading-[1.25] text-[#F2F0EB] group-hover:text-[#C9A84C] transition">
+                      {lang === 'vi' ? hub.titleVi : hub.title}
+                    </h3>
+
+                    <p className="mt-3 text-[14px] font-light leading-[1.6] text-[#B0ABA0]">
+                      {lang === 'vi' ? hub.taglineVi : hub.tagline}
+                    </p>
+
+                    <div className="mt-5 pt-4 border-t border-[rgba(242,240,235,0.08)] flex flex-wrap gap-2">
+                      {hub.metrics.map((metric) => (
+                        <span
+                          key={metric}
+                          className="text-[11px] font-mono text-[#B0ABA0] bg-[#060607] border border-[rgba(242,240,235,0.08)] rounded-[4px] px-2.5 py-1"
+                        >
+                          {metric}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-[rgba(242,240,235,0.08)] flex items-center justify-between text-[13px] font-medium text-[#C9A84C]">
+                    <span>
+                      {lang === 'vi' ? 'Mở chuyên đề' : 'Open Engineering Hub'}
+                    </span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
+                  </div>
                 </div>
-                <div className="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100">
-                  <span className="font-medium">{t.portal.patternsCardBranch}</span>
-                  <span className="px-1.5 py-0.5 bg-purple-50 text-purple-600 text-[10px] rounded font-bold">DAG Branch</span>
-                </div>
-              </div>
+              ))}
             </div>
-          </div>
+          </section>
+        );
+      })}
 
-          <div className="mt-8 flex items-center text-purple-600 font-bold text-sm group-hover:translate-x-1 transition duration-150">
-            <span>{t.portal.patternsCardExplore}</span>
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </div>
+      {/* Curated Role-Based Reading Paths */}
+      <section className="pt-4 border-t border-[rgba(242,240,235,0.08)] space-y-6">
+        <div className="flex items-center gap-2.5">
+          <Compass className="w-4 h-4 text-[#C9A84C]" />
+          <span className="nl-label">
+            {lang === 'vi' ? 'LỘ TRÌNH ĐỌC THEO VAI TRÒ' : 'CURATED ROLE-BASED READING PATHS'}
+          </span>
         </div>
 
-        {/* Card 4: Agentic Types Playbook */}
-        <div
-          onClick={() => onSelectTopic('agentic')}
-          className="group relative bg-white/80 border border-slate-200/80 rounded-2xl p-8 hover:border-orange-400 hover:shadow-xl hover:shadow-orange-500/5 transition duration-300 flex flex-col justify-between cursor-pointer min-h-[420px]"
-        >
-          <div className="absolute inset-0 bg-gradient-to-tr from-orange-500/5 to-amber-500/5 opacity-0 group-hover:opacity-100 transition duration-300 rounded-2xl pointer-events-none"></div>
-
-          <div>
-            <div className="w-12 h-12 bg-gradient-to-tr from-orange-500 via-amber-500 to-rose-500 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/20 mb-6 group-hover:scale-110 transition duration-300">
-              <Bot className="w-6 h-6 text-white" />
-            </div>
-
-            <h2 className="text-2xl font-bold text-slate-900 tracking-tight group-hover:text-orange-600 transition">
-              {t.portal.agenticCardTitle}
-            </h2>
-            <p className="mt-3 text-slate-500 text-sm leading-relaxed">
-              {t.portal.agenticCardDesc}
-            </p>
-
-            <div className="mt-6 border-t border-slate-100 pt-6 space-y-3">
-              <div className="flex justify-between items-center text-xs font-semibold text-slate-400">
-                <span>{t.portal.agenticCardVisualizer}</span>
-                <span className="text-orange-600">{t.portal.agenticCardActive}</span>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {READING_PATHS.map((path) => (
+            <div key={path.id} className="nl-card flex flex-col justify-between">
+              <div>
+                <h3 className="text-[18px] font-medium text-[#F2F0EB]">
+                  {lang === 'vi' ? path.roleVi : path.role}
+                </h3>
+                <p className="mt-2 text-[13px] font-light text-[#B0ABA0] leading-[1.6]">
+                  {lang === 'vi' ? path.goalVi : path.goal}
+                </p>
               </div>
-              <div className="grid grid-cols-3 gap-2 text-[10px] font-bold text-slate-500 text-center">
-                <div className="bg-slate-50 border border-slate-100 rounded-lg p-2 flex flex-col items-center justify-center">
-                  <MessageSquare className="w-4 h-4 text-blue-500 mb-1" />
-                  <span>{t.portal.agenticCardLlm}</span>
-                </div>
-                <div className="bg-slate-50 border border-slate-100 rounded-lg p-2 flex flex-col items-center justify-center">
-                  <Workflow className="w-4 h-4 text-emerald-500 mb-1" />
-                  <span>{t.portal.agenticCardWorkflow}</span>
-                </div>
-                <div className="bg-slate-50 border border-slate-100 rounded-lg p-2 flex flex-col items-center justify-center">
-                  <Bot className="w-4 h-4 text-rose-500 mb-1" />
-                  <span>{t.portal.agenticCardAgent}</span>
-                </div>
+
+              <div className="mt-5 pt-4 border-t border-[rgba(242,240,235,0.08)] flex flex-wrap items-center gap-1.5">
+                {path.steps.map((stepId: HubId, idx) => {
+                  const hub = HUB_REGISTRY.find((h) => h.id === stepId);
+                  if (!hub) return null;
+                  return (
+                    <div key={stepId} className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onSelectTopic(stepId)}
+                        className="text-[12px] font-mono text-[#C9A84C] hover:underline bg-[#060607] border border-[rgba(201,168,76,0.3)] rounded px-2.5 py-1 cursor-pointer"
+                      >
+                        {lang === 'vi' ? hub.shortTitleVi : hub.shortTitle}
+                      </button>
+                      {idx < path.steps.length - 1 && (
+                        <ArrowRight className="w-3 h-3 text-[#7E7A71]" />
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
-          </div>
+          ))}
+        </div>
+      </section>
 
-          <div className="mt-8 flex items-center text-orange-600 font-bold text-sm group-hover:translate-x-1 transition duration-150">
-            <span>{t.portal.agenticCardExplore}</span>
-            <ArrowRight className="w-4 h-4 ml-2" />
+      {/* Live Derived Handbook Metrics */}
+      <section className="nl-sunken p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+          <div className="text-[14px] font-medium text-[#F2F0EB]">
+            {lang === 'vi'
+              ? 'Tiêu chuẩn Kỹ thuật AI Thực chiến (Phiên bản 2026)'
+              : 'Open Production AI Standards (2026 Edition)'}
           </div>
+          <p className="text-[13px] font-light text-[#7E7A71] mt-1">
+            {lang === 'vi'
+              ? 'Tổng hợp thực nghiệm từ Anthropic, OpenAI, Google DeepMind, NVIDIA Blackwell, vLLM/SGLang, UC Berkeley MAST và EU AI Act.'
+              : 'Synthesizing Anthropic RSP & Building Effective Agents, OpenAI Preparedness v2, DeepMind FSF v3, NVIDIA Blackwell, vLLM V1/SGLang, UC Berkeley MAST, and EU AI Act.'}
+          </p>
         </div>
 
-        {/* Card 5: Agentic Debugging & Reliability */}
-        <div
-          onClick={() => onSelectTopic('debug')}
-          className="group relative bg-white/80 border border-slate-200/80 rounded-2xl p-8 hover:border-rose-400 hover:shadow-xl hover:shadow-rose-500/5 transition duration-300 flex flex-col justify-between cursor-pointer min-h-[420px]"
-        >
-          <div className="absolute inset-0 bg-gradient-to-tr from-rose-500/5 via-red-500/5 to-orange-500/5 opacity-0 group-hover:opacity-100 transition duration-300 rounded-2xl pointer-events-none"></div>
-
+        <div className="flex items-center gap-8 shrink-0">
           <div>
-            <div className="w-12 h-12 bg-gradient-to-tr from-rose-500 via-red-500 to-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-rose-500/20 mb-6 group-hover:scale-110 transition duration-300">
-              <Bug className="w-6 h-6 text-white" />
-            </div>
-
-            <h2 className="text-2xl font-bold text-slate-900 tracking-tight group-hover:text-rose-600 transition">
-              {t.portal.debugCardTitle}
-            </h2>
-            <p className="mt-3 text-slate-500 text-sm leading-relaxed">
-              {t.portal.debugCardDesc}
-            </p>
-
-            <div className="mt-6 border-t border-slate-100 pt-6 space-y-3">
-              <div className="flex justify-between items-center text-xs font-semibold text-slate-400">
-                <span>{t.portal.debugCardVisualizer}</span>
-                <span className="text-rose-600">{t.portal.debugCardActive}</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-[10px] font-bold text-slate-500 text-center">
-                <div className="bg-slate-50 border border-slate-100 rounded-lg p-2 flex flex-col items-center justify-center">
-                  <Activity className="w-4 h-4 text-rose-500 mb-1" />
-                  <span>{t.portal.debugCardMath}</span>
-                </div>
-                <div className="bg-slate-50 border border-slate-100 rounded-lg p-2 flex flex-col items-center justify-center">
-                  <Workflow className="w-4 h-4 text-red-500 mb-1" />
-                  <span>{t.portal.debugCardModes}</span>
-                </div>
-              </div>
-            </div>
+            <span className="block font-mono text-[24px] font-semibold text-[#C9A84C]">
+              {HUB_REGISTRY.length}
+            </span>
+            <span className="text-[10px] font-mono uppercase tracking-[1px] text-[#7E7A71]">
+              {lang === 'vi' ? 'Chuyên đề' : 'Active Hubs'}
+            </span>
           </div>
-
-          <div className="mt-8 flex items-center text-rose-600 font-bold text-sm group-hover:translate-x-1 transition duration-150">
-            <span>{t.portal.debugCardExplore}</span>
-            <ArrowRight className="w-4 h-4 ml-2" />
+          <div className="h-8 w-px bg-[rgba(242,240,235,0.08)]" />
+          <div>
+            <span className="block font-mono text-[24px] font-semibold text-[#F2F0EB]">3</span>
+            <span className="text-[10px] font-mono uppercase tracking-[1px] text-[#7E7A71]">
+              {lang === 'vi' ? 'Tầng Stack' : 'Stack Layers'}
+            </span>
+          </div>
+          <div className="h-8 w-px bg-[rgba(242,240,235,0.08)]" />
+          <div>
+            <span className="block font-mono text-[24px] font-semibold text-[#F2F0EB]">2026</span>
+            <span className="text-[10px] font-mono uppercase tracking-[1px] text-[#7E7A71]">
+              {lang === 'vi' ? 'Phiên bản' : 'Standards'}
+            </span>
           </div>
         </div>
-
-        {/* Card 6: LLM Quantization & Precision */}
-        <div
-          onClick={() => onSelectTopic('quantization')}
-          className="group relative bg-white/80 border border-slate-200/80 rounded-2xl p-8 hover:border-cyan-400 hover:shadow-xl hover:shadow-cyan-500/5 transition duration-300 flex flex-col justify-between cursor-pointer min-h-[420px]"
-        >
-          <div className="absolute inset-0 bg-gradient-to-tr from-cyan-500/5 via-blue-500/5 to-indigo-500/5 opacity-0 group-hover:opacity-100 transition duration-300 rounded-2xl pointer-events-none"></div>
-
-          <div>
-            <div className="w-12 h-12 bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-cyan-500/20 mb-6 group-hover:scale-110 transition duration-300">
-              <Binary className="w-6 h-6 text-white" />
-            </div>
-
-            <h2 className="text-2xl font-bold text-slate-900 tracking-tight group-hover:text-cyan-600 transition">
-              {t.portal.quantCardTitle}
-            </h2>
-            <p className="mt-3 text-slate-500 text-sm leading-relaxed">
-              {t.portal.quantCardDesc}
-            </p>
-
-            <div className="mt-6 border-t border-slate-100 pt-6 space-y-3">
-              <div className="flex justify-between items-center text-xs font-semibold text-slate-400">
-                <span>{t.portal.quantCardVisualizer}</span>
-                <span className="text-cyan-600">{t.portal.quantCardActive}</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-[10px] font-bold text-slate-500 text-center">
-                <div className="bg-slate-50 border border-slate-100 rounded-lg p-2 flex flex-col items-center justify-center">
-                  <Activity className="w-4 h-4 text-cyan-500 mb-1" />
-                  <span>{t.portal.quantChipFormats}</span>
-                </div>
-                <div className="bg-slate-50 border border-slate-100 rounded-lg p-2 flex flex-col items-center justify-center">
-                  <Server className="w-4 h-4 text-blue-500 mb-1" />
-                  <span>{t.portal.quantChipAlgorithms}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-8 flex items-center text-cyan-600 font-bold text-sm group-hover:translate-x-1 transition duration-150">
-            <span>{t.portal.quantCardExplore}</span>
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </div>
-        </div>
-
-        {/* Card 7: LLM Inference Systems */}
-        <div
-          onClick={() => onSelectTopic('inference')}
-          className="group relative bg-white/80 border border-slate-200/80 rounded-2xl p-8 hover:border-indigo-400 hover:shadow-xl hover:shadow-indigo-500/5 transition duration-300 flex flex-col justify-between cursor-pointer min-h-[420px]"
-        >
-          <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/5 via-violet-500/5 to-fuchsia-500/5 opacity-0 group-hover:opacity-100 transition duration-300 rounded-2xl pointer-events-none"></div>
-
-          <div>
-            <div className="w-12 h-12 bg-gradient-to-tr from-indigo-500 via-violet-600 to-fuchsia-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20 mb-6 group-hover:scale-110 transition duration-300">
-              <Gauge className="w-6 h-6 text-white" />
-            </div>
-
-            <h2 className="text-2xl font-bold text-slate-900 tracking-tight group-hover:text-indigo-600 transition">
-              {t.portal.inferenceCardTitle}
-            </h2>
-            <p className="mt-3 text-slate-500 text-sm leading-relaxed">
-              {t.portal.inferenceCardDesc}
-            </p>
-
-            <div className="mt-6 border-t border-slate-100 pt-6 space-y-3">
-              <div className="flex justify-between items-center text-xs font-semibold text-slate-400">
-                <span>{t.portal.inferenceCardVisualizer}</span>
-                <span className="text-indigo-600">{t.portal.inferenceCardActive}</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-[10px] font-bold text-slate-500 text-center">
-                <div className="bg-slate-50 border border-slate-100 rounded-lg p-2 flex flex-col items-center justify-center">
-                  <Activity className="w-4 h-4 text-indigo-500 mb-1" />
-                  <span>{t.portal.inferenceChipRoofline}</span>
-                </div>
-                <div className="bg-slate-50 border border-slate-100 rounded-lg p-2 flex flex-col items-center justify-center">
-                  <Server className="w-4 h-4 text-violet-500 mb-1" />
-                  <span>{t.portal.inferenceChipKv}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-8 flex items-center text-indigo-600 font-bold text-sm group-hover:translate-x-1 transition duration-150">
-            <span>{t.portal.inferenceCardExplore}</span>
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </div>
-        </div>
-      </div>
-
-      {/* Dynamic Statistics Bar / Bottom Section */}
-      <div className="mt-16 bg-white/70 border border-slate-200/80 rounded-2xl p-6 backdrop-blur-xs flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="flex items-center space-x-3 text-left">
-          <div className="w-10 h-10 bg-indigo-50 border border-indigo-100 rounded-lg flex items-center justify-center">
-            <Code className="w-5 h-5 text-indigo-600" />
-          </div>
-          <div>
-            <h3 className="font-bold text-slate-800 text-sm">{t.portal.statsTitle}</h3>
-            <p className="text-slate-500 text-xs mt-0.5">{t.portal.statsDesc}</p>
-          </div>
-        </div>
-        <div className="flex space-x-8 text-center shrink-0">
-          <div>
-            <span className="block text-2xl font-extrabold text-slate-800">6</span>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t.portal.statsHubs}</span>
-          </div>
-          <div className="border-r border-slate-200"></div>
-          <div>
-            <span className="block text-2xl font-extrabold text-slate-800">6+</span>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t.portal.statsPlaybooks}</span>
-          </div>
-          <div className="border-r border-slate-200"></div>
-          <div>
-            <span className="block text-2xl font-extrabold text-slate-800">2026</span>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t.portal.statsVersion}</span>
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
   );
 };

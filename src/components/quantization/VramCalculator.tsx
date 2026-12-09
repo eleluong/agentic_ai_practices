@@ -80,24 +80,24 @@ export const VramCalculator = () => {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Controls + summary */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col">
+            <div className="nl-sunken p-6 flex flex-col">
                 <div className="flex items-center gap-2 mb-4">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 border border-blue-200 text-blue-600">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#C9A84C]/12 border border-[#C9A84C]/35 text-[#C9A84C]">
                         <MemoryStick size={18} />
                     </span>
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">KV Cache & VRAM Calculator</h3>
-                        <p className="text-[11px] text-slate-500 font-mono">Sized with num_key_value_heads, not query heads</p>
+                        <h3 className="text-[15px] font-medium text-[#F2F0EB]">KV Cache & VRAM Calculator</h3>
+                        <p className="text-[11px] text-[#7E7A71] font-mono">Sized with num_key_value_heads, not query heads</p>
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs mb-4">
                     <label className="block">
-                        <span className="text-[10px] text-slate-500 font-mono block mb-1">Model Architecture</span>
+                        <span className="text-[10px] text-[#7E7A71] font-mono block mb-1">Model Architecture</span>
                         <select
                             value={modelId}
                             onChange={(e) => setModelId(e.target.value)}
-                            className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-slate-900 font-mono text-xs focus:outline-none focus:border-blue-500"
+                            className="nl-input w-full py-1.5 px-2.5 font-mono text-xs"
                         >
                             {MODELS.map((m) => (
                                 <option key={m.id} value={m.id}>
@@ -108,11 +108,11 @@ export const VramCalculator = () => {
                     </label>
 
                     <label className="block">
-                        <span className="text-[10px] text-slate-500 font-mono block mb-1">Weight Precision</span>
+                        <span className="text-[10px] text-[#7E7A71] font-mono block mb-1">Weight Precision</span>
                         <select
                             value={weightBits}
                             onChange={(e) => setWeightBits(Number(e.target.value))}
-                            className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-slate-900 font-mono text-xs focus:outline-none focus:border-blue-500"
+                            className="nl-input w-full py-1.5 px-2.5 font-mono text-xs"
                         >
                             {WEIGHT_DTYPES.map((w) => (
                                 <option key={w.value} value={w.value}>
@@ -123,11 +123,11 @@ export const VramCalculator = () => {
                     </label>
 
                     <label className="block">
-                        <span className="text-[10px] text-slate-500 font-mono block mb-1">KV Cache Dtype</span>
+                        <span className="text-[10px] text-[#7E7A71] font-mono block mb-1">KV Cache Dtype</span>
                         <select
                             value={kvBits}
                             onChange={(e) => setKvBits(Number(e.target.value))}
-                            className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-slate-900 font-mono text-xs focus:outline-none focus:border-blue-500"
+                            className="nl-input w-full py-1.5 px-2.5 font-mono text-xs"
                         >
                             {KV_DTYPES.map((k) => (
                                 <option key={k.value} value={k.value}>
@@ -140,8 +140,8 @@ export const VramCalculator = () => {
 
                 <div className="mb-4">
                     <div className="flex justify-between text-xs mb-1">
-                        <span className="text-slate-500 font-mono">Context Length</span>
-                        <span className="text-slate-900 font-mono font-semibold">
+                        <span className="text-[#B0ABA0] font-mono">Context Length</span>
+                        <span className="text-[#C9A84C] font-mono font-semibold">
                             {ctxTokens.toLocaleString()} tokens ({(ctxTokens / 1024).toFixed(0)}k)
                         </span>
                     </div>
@@ -152,49 +152,49 @@ export const VramCalculator = () => {
                         step={2048}
                         value={ctxTokens}
                         onChange={(e) => setCtxTokens(Number(e.target.value))}
-                        className="w-full accent-blue-500 cursor-pointer"
+                        className="w-full nl-range cursor-pointer"
                     />
                 </div>
 
                 <div className="grid grid-cols-3 gap-2.5 text-xs mb-4">
-                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                        <div className="flex items-center gap-1.5 text-slate-500 text-[10px] font-mono mb-1">
+                    <div className="p-3 rounded-[8px] bg-[#161618] border border-[rgba(242,240,235,0.08)]">
+                        <div className="flex items-center gap-1.5 text-[#7E7A71] text-[10px] font-mono mb-1">
                             <HardDrive size={12} /> WEIGHTS
                         </div>
-                        <div className="text-slate-900 font-mono font-bold">{fmt(weightGB)}</div>
+                        <div className="text-[#F2F0EB] font-mono font-bold">{fmt(weightGB)}</div>
                     </div>
-                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                        <div className="flex items-center gap-1.5 text-slate-500 text-[10px] font-mono mb-1">
+                    <div className="p-3 rounded-[8px] bg-[#161618] border border-[rgba(242,240,235,0.08)]">
+                        <div className="flex items-center gap-1.5 text-[#7E7A71] text-[10px] font-mono mb-1">
                             <Server size={12} /> KV / 1 STREAM
                         </div>
-                        <div className="text-rose-600 font-mono font-bold">{fmt(kvGB)}</div>
+                        <div className="text-[#EF4444] font-mono font-bold">{fmt(kvGB)}</div>
                     </div>
-                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                        <div className="flex items-center gap-1.5 text-slate-500 text-[10px] font-mono mb-1">
+                    <div className="p-3 rounded-[8px] bg-[#161618] border border-[rgba(242,240,235,0.08)]">
+                        <div className="flex items-center gap-1.5 text-[#7E7A71] text-[10px] font-mono mb-1">
                             <Cpu size={12} /> TOTAL
                         </div>
-                        <div className="text-emerald-600 font-mono font-bold">{fmt(totalGB)}</div>
+                        <div className="text-[#4ADE80] font-mono font-bold">{fmt(totalGB)}</div>
                     </div>
                 </div>
 
-                <div className="mt-auto p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 space-y-1">
+                <div className="mt-auto p-4 rounded-[8px] bg-[#EF4444]/10 border border-[#EF4444]/30 text-xs text-[#EF4444] space-y-1">
                     <div className="flex items-center gap-1.5 font-bold font-mono">
                         <TriangleAlert size={13} /> THE 8× GQA TRAP
                     </div>
-                    <p className="text-[11px] leading-relaxed text-slate-600">
+                    <p className="text-[11px] leading-relaxed text-[#B0ABA0]">
                         Llama-3-70B has 64 query heads but only 8 KV heads! Sizing with query heads overstates KV cache by
                         exactly 8×. Always read{' '}
-                        <code className="text-slate-900 font-mono">num_key_value_heads</code> in{' '}
-                        <code className="text-slate-900 font-mono">config.json</code>.
+                        <code className="text-[#F2F0EB] font-mono">num_key_value_heads</code> in{' '}
+                        <code className="text-[#F2F0EB] font-mono">config.json</code>.
                     </p>
                 </div>
             </div>
 
             {/* Concurrency curve */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            <div className="nl-sunken p-6">
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-bold text-slate-900">Concurrency Memory Curve</h3>
-                    <span className="text-[10px] font-mono text-slate-500">WEIGHTS + KV × STREAMS</span>
+                    <h3 className="text-[15px] font-medium text-[#F2F0EB]">Concurrency Memory Curve</h3>
+                    <span className="text-[10px] font-mono text-[#7E7A71]">WEIGHTS + KV × STREAMS</span>
                 </div>
 
                 <svg viewBox={`0 0 ${CW} ${CH}`} className="w-full h-auto" role="img" aria-label="Stacked VRAM usage by concurrency tier">
@@ -204,14 +204,14 @@ export const VramCalculator = () => {
                         const y = yScale(v);
                         return (
                             <g key={f}>
-                                <line x1={cm.left} y1={y} x2={cm.left + cPlotW} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-                                <text x={cm.left - 10} y={y + 3} textAnchor="end" fontSize={9} fill="#64748b" fontFamily="JetBrains Mono, monospace">
+                                <line x1={cm.left} y1={y} x2={cm.left + cPlotW} y2={y} stroke="rgba(242,240,235,0.08)" strokeWidth={1} />
+                                <text x={cm.left - 10} y={y + 3} textAnchor="end" fontSize={9} fill="#7E7A71" fontFamily="JetBrains Mono, monospace">
                                     {v.toFixed(0)}
                                 </text>
                             </g>
                         );
                     })}
-                    <text x={14} y={cm.top + cPlotH / 2} textAnchor="middle" fontSize={9} fill="#64748b" transform={`rotate(-90 14 ${cm.top + cPlotH / 2})`}>
+                    <text x={14} y={cm.top + cPlotH / 2} textAnchor="middle" fontSize={9} fill="#7E7A71" transform={`rotate(-90 14 ${cm.top + cPlotH / 2})`}>
                         TOTAL VRAM (GB)
                     </text>
 
@@ -224,17 +224,17 @@ export const VramCalculator = () => {
                         return (
                             <g key={t.concurrency}>
                                 {/* KV (dynamic) */}
-                                <rect x={center - barW / 2} y={kY} width={barW} height={Math.max(kH, 1)} rx={3} fill="#f43f5e" fillOpacity={0.75}>
+                                <rect x={center - barW / 2} y={kY} width={barW} height={Math.max(kH, 1)} rx={3} fill="#EF4444" fillOpacity={0.8}>
                                     <title>{`KV cache × ${t.concurrency}: ${t.kv.toFixed(1)} GB`}</title>
                                 </rect>
                                 {/* weights (static) */}
-                                <rect x={center - barW / 2} y={wY} width={barW} height={Math.max(wH, 1)} rx={3} fill="#3b82f6" fillOpacity={0.75}>
+                                <rect x={center - barW / 2} y={wY} width={barW} height={Math.max(wH, 1)} rx={3} fill="#60A5FA" fillOpacity={0.8}>
                                     <title>{`Weights (static): ${t.weights.toFixed(1)} GB`}</title>
                                 </rect>
-                                <text x={center} y={kY - 6} textAnchor="middle" fontSize={9.5} fill="#0f172a" fontFamily="JetBrains Mono, monospace" fontWeight={700}>
+                                <text x={center} y={kY - 6} textAnchor="middle" fontSize={9.5} fill="#F2F0EB" fontFamily="JetBrains Mono, monospace" fontWeight={700}>
                                     {t.total.toFixed(0)}
                                 </text>
-                                <text x={center} y={cy1 + 20} textAnchor="middle" fontSize={10} fill="#334155">
+                                <text x={center} y={cy1 + 20} textAnchor="middle" fontSize={10} fill="#B0ABA0">
                                     {t.concurrency} Stream{t.concurrency > 1 ? 's' : ''}
                                 </text>
                             </g>
@@ -244,12 +244,12 @@ export const VramCalculator = () => {
 
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
                     <div className="flex items-center gap-2">
-                        <span className="inline-block h-2.5 w-2.5 rounded-sm bg-blue-500/70" />
-                        <span className="text-[11px] text-slate-500">Model Weights (Static)</span>
+                        <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#60A5FA]/80" />
+                        <span className="text-[11px] text-[#B0ABA0]">Model Weights (Static)</span>
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className="inline-block h-2.5 w-2.5 rounded-sm bg-rose-500/70" />
-                        <span className="text-[11px] text-slate-500">KV Cache (Dynamic)</span>
+                        <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#EF4444]/80" />
+                        <span className="text-[11px] text-[#B0ABA0]">KV Cache (Dynamic)</span>
                     </div>
                 </div>
             </div>

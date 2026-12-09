@@ -44,21 +44,21 @@ export const SpeculativeDecoder = () => {
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 flex flex-col">
+            <div className="lg:col-span-5 rounded-2xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-6 flex flex-col">
                 <div className="flex items-center gap-2 mb-5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 border border-amber-200 text-amber-600">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FBBF24]/10 border border-[#FBBF24]/30 text-[#FBBF24]">
                         <Zap size={18} />
                     </span>
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">Speculative Decoding</h3>
-                        <p className="text-[11px] text-slate-500 font-mono">Draft, verify, accept — losslessly</p>
+                        <h3 className="text-sm font-bold text-[#F2F0EB]">Speculative Decoding</h3>
+                        <p className="text-[11px] text-[#7E7A71] font-mono">Draft, verify, accept — losslessly</p>
                     </div>
                 </div>
 
                 <div className="mb-5">
                     <div className="flex justify-between text-xs mb-1">
-                        <span className="text-slate-500 font-mono flex items-center gap-1.5" id="spec-draft-label"><Rabbit size={12} /> Draft tokens</span>
-                        <span className="text-slate-900 font-mono font-semibold">{draftCount}</span>
+                        <span className="text-[#7E7A71] font-mono flex items-center gap-1.5" id="spec-draft-label"><Rabbit size={12} /> Draft tokens</span>
+                        <span className="text-[#F2F0EB] font-mono font-semibold">{draftCount}</span>
                     </div>
                     <input
                         type="range"
@@ -74,8 +74,8 @@ export const SpeculativeDecoder = () => {
 
                 <div className="mb-5">
                     <div className="flex justify-between text-xs mb-1">
-                        <span className="text-slate-500 font-mono" id="spec-rate-label">Draft acceptance rate</span>
-                        <span className="text-slate-900 font-mono font-semibold">{acceptanceRate}%</span>
+                        <span className="text-[#7E7A71] font-mono" id="spec-rate-label">Draft acceptance rate</span>
+                        <span className="text-[#F2F0EB] font-mono font-semibold">{acceptanceRate}%</span>
                     </div>
                     <input
                         type="range"
@@ -90,42 +90,42 @@ export const SpeculativeDecoder = () => {
                 </div>
 
                 <div className="grid grid-cols-3 gap-2.5 text-xs mb-5">
-                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                        <div className="text-slate-500 text-[10px] font-mono mb-1">ACCEPTED</div>
-                        <div className="text-emerald-600 font-mono font-bold">{accepted}/{draftCount}</div>
+                    <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                        <div className="text-[#7E7A71] text-[10px] font-mono mb-1">ACCEPTED</div>
+                        <div className="text-[#4ADE80] font-mono font-bold">{accepted}/{draftCount}</div>
                     </div>
-                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                        <div className="text-slate-500 text-[10px] font-mono mb-1">COST (passes)</div>
-                        <div className="text-slate-900 font-mono font-bold">{speculativePasses.toFixed(1)}</div>
+                    <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                        <div className="text-[#7E7A71] text-[10px] font-mono mb-1">COST (passes)</div>
+                        <div className="text-[#F2F0EB] font-mono font-bold">{speculativePasses.toFixed(1)}</div>
                     </div>
-                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                        <div className="text-slate-500 text-[10px] font-mono mb-1">SPEEDUP</div>
-                        <div className="text-amber-600 font-mono font-bold">{speedup.toFixed(1)}×</div>
+                    <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                        <div className="text-[#7E7A71] text-[10px] font-mono mb-1">SPEEDUP</div>
+                        <div className="text-[#FBBF24] font-mono font-bold">{speedup.toFixed(1)}×</div>
                     </div>
                 </div>
 
-                <div className="mt-auto p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                    <div className="flex items-center gap-1.5 font-bold font-mono text-slate-700 mb-1">
+                <div className="mt-auto p-4 rounded-xl bg-[#060607] border border-[rgba(242,240,235,0.08)] text-xs">
+                    <div className="flex items-center gap-1.5 font-bold font-mono text-[#B0ABA0] mb-1">
                         <Sparkles size={13} /> LOSSLESS GUARANTEE
                     </div>
-                    <p className="text-[11px] leading-relaxed text-slate-600 font-mono">
+                    <p className="text-[11px] leading-relaxed text-[#B0ABA0] font-mono">
                         p'(x) = max(0, p(x) − q(x)) / Σ max(0, p(x') − q(x'))
                     </p>
-                    <p className="text-[11px] leading-relaxed text-slate-500 mt-1">
+                    <p className="text-[11px] leading-relaxed text-[#7E7A71] mt-1">
                         Rejected tokens resample from the residual distribution, so the output matches the target model exactly.
                     </p>
                 </div>
             </div>
 
-            <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6">
-                <div className="text-[10px] font-mono text-amber-600 font-bold mb-3">DRAFT TREE → PARALLEL VERIFICATION</div>
+            <div className="lg:col-span-7 rounded-2xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-6">
+                <div className="text-[10px] font-mono text-[#FBBF24] font-bold mb-3">DRAFT TREE → PARALLEL VERIFICATION</div>
                 <div className="flex flex-wrap gap-2 mb-6">
                     {drafts.map((d) => (
                         <div
                             key={d.id}
                             className={`px-3 py-2 rounded-lg border text-xs font-mono flex items-center gap-1.5 ${d.accepted
-                                ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                                : 'bg-rose-50 border-rose-200 text-rose-700'
+                                ? 'bg-[#4ADE80]/10 border-[#4ADE80]/30 text-[#4ADE80]'
+                                : 'bg-[#EF4444]/10 border-[#EF4444]/30 text-[#EF4444]'
                                 }`}
                         >
                             {d.accepted ? <Check size={12} /> : <X size={12} />}
@@ -136,28 +136,28 @@ export const SpeculativeDecoder = () => {
 
                 <div className="space-y-3">
                     <div className="flex items-center gap-3">
-                        <span className="text-[10px] font-mono text-slate-400 w-24 shrink-0">SEQUENTIAL</span>
-                        <div className="flex-1 h-5 bg-slate-100 rounded-md overflow-hidden">
+                        <span className="text-[10px] font-mono text-[#7E7A71] w-24 shrink-0">SEQUENTIAL</span>
+                        <div className="flex-1 h-5 bg-[#1E1E21] rounded-md overflow-hidden">
                             <div
-                                className="h-full bg-slate-400 rounded-md"
+                                className="h-full bg-[rgba(242,240,235,0.28)] rounded-md"
                                 style={{ width: `${Math.min((baselinePasses / 8) * 100, 100)}%` }}
                             />
                         </div>
-                        <span className="text-[11px] font-mono text-slate-600 w-16 text-right">{baselinePasses} passes</span>
+                        <span className="text-[11px] font-mono text-[#B0ABA0] w-16 text-right">{baselinePasses} passes</span>
                     </div>
                     <div className="flex items-center gap-3">
-                        <span className="text-[10px] font-mono text-slate-400 w-24 shrink-0">SPECULATIVE</span>
-                        <div className="flex-1 h-5 bg-slate-100 rounded-md overflow-hidden">
+                        <span className="text-[10px] font-mono text-[#7E7A71] w-24 shrink-0">SPECULATIVE</span>
+                        <div className="flex-1 h-5 bg-[#1E1E21] rounded-md overflow-hidden">
                             <div
-                                className="h-full bg-amber-500 rounded-md"
+                                className="h-full bg-[#C9A84C] rounded-md"
                                 style={{ width: `${Math.min((speculativePasses / 8) * 100, 100)}%` }}
                             />
                         </div>
-                        <span className="text-[11px] font-mono text-amber-600 w-20 text-right">{speculativePasses.toFixed(1)} pass-equiv</span>
+                        <span className="text-[11px] font-mono text-[#FBBF24] w-20 text-right">{speculativePasses.toFixed(1)} pass-equiv</span>
                     </div>
                 </div>
 
-                <p className="mt-5 text-[11px] text-slate-500 leading-relaxed">
+                <p className="mt-5 text-[11px] text-[#7E7A71] leading-relaxed">
                     Because decode is starved for compute, the spare FLOPs are spent drafting. EAGLE-2 speculates in feature space
                     and reaches 75–85% acceptance for 2.5×–4× real speedups; MTP bakes the heads into pre-training.
                 </p>

@@ -34,9 +34,9 @@ export const EmpiricalDualAxis = () => {
     );
 
     const barColor = (t: typeof data[number]) => {
-        if (t.highlight) return '#3b82f6';
-        if (t.baseline) return '#10b981';
-        return '#cbd5e1';
+        if (t.highlight) return '#C9A84C';
+        if (t.baseline) return '#4ADE80';
+        return 'rgba(242, 240, 235, 0.25)';
     };
 
     const linePoints = data
@@ -56,8 +56,8 @@ export const EmpiricalDualAxis = () => {
                     const y = yGB(t);
                     return (
                         <g key={`g-${t}`}>
-                            <line x1={x0} y1={y} x2={x0 + plotW} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-                            <text x={x0 - 10} y={y + 3} textAnchor="end" fontSize={10} fill="#64748b" fontFamily="JetBrains Mono, monospace">
+                            <line x1={x0} y1={y} x2={x0 + plotW} y2={y} stroke="rgba(242,240,235,0.08)" strokeWidth={1} />
+                            <text x={x0 - 10} y={y + 3} textAnchor="end" fontSize={10} fill="#7E7A71" fontFamily="JetBrains Mono, monospace">
                                 {t}
                             </text>
                         </g>
@@ -72,7 +72,7 @@ export const EmpiricalDualAxis = () => {
                         y={yTop(t) + 3}
                         textAnchor="start"
                         fontSize={9.5}
-                        fill="#64748b"
+                        fill="#7E7A71"
                         fontFamily="JetBrains Mono, monospace"
                     >
                         {t}%
@@ -80,10 +80,10 @@ export const EmpiricalDualAxis = () => {
                 ))}
 
                 {/* axis titles */}
-                <text x={18} y={m.top + plotH / 2} textAnchor="middle" fontSize={10} fill="#64748b" transform={`rotate(-90 18 ${m.top + plotH / 2})`}>
+                <text x={18} y={m.top + plotH / 2} textAnchor="middle" fontSize={10} fill="#7E7A71" transform={`rotate(-90 18 ${m.top + plotH / 2})`}>
                     WEIGHTS (GB)
                 </text>
-                <text x={W - 16} y={m.top + plotH / 2} textAnchor="middle" fontSize={10} fill="#64748b" transform={`rotate(90 ${W - 16} ${m.top + plotH / 2})`}>
+                <text x={W - 16} y={m.top + plotH / 2} textAnchor="middle" fontSize={10} fill="#7E7A71" transform={`rotate(90 ${W - 16} ${m.top + plotH / 2})`}>
                     TOP-1 ACCURACY (%)
                 </text>
 
@@ -97,7 +97,7 @@ export const EmpiricalDualAxis = () => {
                             <rect x={c - barW / 2} y={y} width={barW} height={h} rx={3} fill={barColor(t)} fillOpacity={0.9}>
                                 <title>{`${t.quant}: ${t.gb} GB · top-1 ${t.top1}% · mean KLD ${t.meanKLD}`}</title>
                             </rect>
-                            <text x={c} y={y - 5} textAnchor="middle" fontSize={9} fill="#475569" fontFamily="JetBrains Mono, monospace">
+                            <text x={c} y={y - 5} textAnchor="middle" fontSize={9} fill="#B0ABA0" fontFamily="JetBrains Mono, monospace">
                                 {t.gb}
                             </text>
                             <text
@@ -105,7 +105,7 @@ export const EmpiricalDualAxis = () => {
                                 y={y1 + 16}
                                 textAnchor="end"
                                 fontSize={9}
-                                fill="#64748b"
+                                fill="#B0ABA0"
                                 fontFamily="JetBrains Mono, monospace"
                                 transform={`rotate(-45 ${c} ${y1 + 16})`}
                             >
@@ -116,7 +116,7 @@ export const EmpiricalDualAxis = () => {
                                 y={y1 + 62}
                                 textAnchor="middle"
                                 fontSize={8.5}
-                                fill="#64748b"
+                                fill="#7E7A71"
                                 fontFamily="JetBrains Mono, monospace"
                             >
                                 {t.bpw}
@@ -131,7 +131,7 @@ export const EmpiricalDualAxis = () => {
                     const c = x0 + i * slot + slot / 2;
                     return (
                         <g key={`pt-${t.quant}`}>
-                            <circle cx={c} cy={yTop(t.top1)} r={3} fill="#f59e0b" stroke="#ffffff" strokeWidth={1}>
+                            <circle cx={c} cy={yTop(t.top1)} r={3} fill="#FBBF24" stroke="#0C0C0E" strokeWidth={1}>
                                 <title>{`${t.quant}: top-1 ${t.top1}%`}</title>
                             </circle>
                         </g>
@@ -149,7 +149,7 @@ export const EmpiricalDualAxis = () => {
                             y={y1 + 80}
                             textAnchor="middle"
                             fontSize={8.5}
-                            fill={t.highlight ? '#2563eb' : '#059669'}
+                            fill={t.highlight ? '#C9A84C' : '#4ADE80'}
                             fontFamily="JetBrains Mono, monospace"
                             fontWeight={700}
                         >
@@ -161,16 +161,16 @@ export const EmpiricalDualAxis = () => {
 
             <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
                 <div className="flex items-center gap-2">
-                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-slate-300" />
-                    <span className="text-[11px] text-slate-500">Weight size (GB)</span>
+                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[rgba(242,240,235,0.25)]" />
+                    <span className="text-[11px] text-[#B0ABA0]">Weight size (GB)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                    <span className="inline-block h-0.5 w-4 rounded-full" style={{ backgroundColor: '#f59e0b' }} />
-                    <span className="text-[11px] text-slate-500">Top-1 accuracy (%)</span>
+                    <span className="inline-block h-0.5 w-4 rounded-full bg-[#FBBF24]" />
+                    <span className="text-[11px] text-[#B0ABA0]">Top-1 accuracy (%)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                    <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: '#3b82f6' }} />
-                    <span className="text-[11px] text-slate-500">4-bit sweet spot</span>
+                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#C9A84C]" />
+                    <span className="text-[11px] text-[#B0ABA0]">4-bit sweet spot</span>
                 </div>
             </div>
         </div>

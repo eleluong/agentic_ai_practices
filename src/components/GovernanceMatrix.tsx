@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { Search } from 'lucide-react';
-import { themes, themesVi } from '../data/governanceData';
+import { Scale, Search } from 'lucide-react';
+import {
+  regulatoryStandards,
+  regulatoryStandardsVi,
+  themes,
+  themesVi,
+} from '../data/governanceData';
 import { useLanguage } from '../context/LanguageContext';
 import { translations } from '../data/translations';
+import { SectionCard } from './ui/NoirLuxe';
 
 export const GovernanceMatrix = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -11,9 +17,9 @@ export const GovernanceMatrix = () => {
   const t = translations[lang];
 
   const currentThemes = lang === 'vi' ? themesVi : themes;
+  const standards = lang === 'vi' ? regulatoryStandardsVi : regulatoryStandards;
 
   const filteredThemes = currentThemes.filter((theme) => {
-    // Search match
     const searchLower = searchQuery.toLowerCase();
     const matchesSearch =
       theme.title.toLowerCase().includes(searchLower) ||
@@ -25,138 +31,112 @@ export const GovernanceMatrix = () => {
       theme.openai.text.toLowerCase().includes(searchLower);
 
     if (!matchesSearch) return false;
-
-    // Category filter match
     if (activeFilter === 'mechanism' && ![2, 3, 6].includes(theme.id)) return false;
     if (activeFilter === 'philosophy' && ![1, 4, 5].includes(theme.id)) return false;
-
     return true;
   });
 
   return (
-    <section id="matrix" className="scroll-mt-24 mb-24 px-4">
-      {/* Section Title */}
-      <div className="mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 flex items-center space-x-2">
-          <span className="w-2.5 h-8 bg-gradient-to-b from-indigo-500 to-purple-600 rounded-full inline-block"></span>
-          <span>{t.governance.matrixTitle}</span>
-        </h2>
-        <p className="text-slate-500 text-sm mt-1">
-          {t.governance.matrixSubtitle}
-        </p>
-      </div>
-
+    <SectionCard
+      id="matrix"
+      index="04 · COMPARATIVE & REGULATORY MATRIX"
+      title={t.governance.matrixTitle}
+      subtitle={t.governance.matrixSubtitle}
+      badge="EU AI Act · NIST · ISO 42001"
+    >
       {/* Search and Filter Bar */}
-      <div className="flex flex-col sm:flex-row gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-            <Search className="w-4 h-4" />
-          </div>
+          <Search className="w-4 h-4 text-[#7E7A71] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t.governance.matrixSearchPlaceholder}
-            className="w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-10 pr-4 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition shadow-xs"
+            className="nl-input w-full pl-10"
           />
         </div>
-        <div className="flex items-center space-x-2 overflow-x-auto pb-1 sm:pb-0">
-          <button
-            onClick={() => setActiveFilter('all')}
-            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 cursor-pointer ${
-              activeFilter === 'all'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-white border border-slate-200 hover:border-slate-300 text-slate-600'
-            }`}
-          >
-            {t.governance.matrixAllThemes}
-          </button>
-          <button
-            onClick={() => setActiveFilter('mechanism')}
-            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 cursor-pointer ${
-              activeFilter === 'mechanism'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-white border border-slate-200 hover:border-slate-300 text-slate-600'
-            }`}
-          >
-            {t.governance.matrixAction}
-          </button>
-          <button
-            onClick={() => setActiveFilter('philosophy')}
-            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 cursor-pointer ${
-              activeFilter === 'philosophy'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-white border border-slate-200 hover:border-slate-300 text-slate-600'
-            }`}
-          >
-            {t.governance.matrixPhilosophy}
-          </button>
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+          {[
+            { id: 'all' as const, label: t.governance.matrixAllThemes },
+            { id: 'mechanism' as const, label: t.governance.matrixAction },
+            { id: 'philosophy' as const, label: t.governance.matrixPhilosophy },
+          ].map((btn) => (
+            <button
+              key={btn.id}
+              type="button"
+              data-active={activeFilter === btn.id}
+              onClick={() => setActiveFilter(btn.id)}
+              className="nl-chip-filter whitespace-nowrap"
+            >
+              {btn.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Responsive View Switcher */}
-      {/* Desktop view: Table */}
-      <div className="hidden md:block border border-slate-200 bg-white rounded-2xl overflow-hidden shadow-xs">
+      {/* Desktop Provider Matrix */}
+      <div className="hidden md:block nl-sunken overflow-hidden mb-10">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full data-table border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50">
-                <th className="p-4 text-xs font-bold uppercase tracking-wider text-slate-500 w-1/4">
+              <tr className="bg-[#161618]">
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#7E7A71] w-1/4">
                   {t.governance.matrixHeaderLayer}
                 </th>
-                <th className="p-4 text-xs font-bold uppercase tracking-wider text-blue-600 w-1/4">
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#60A5FA] w-1/4">
                   {t.governance.matrixHeaderGoogle}
                 </th>
-                <th className="p-4 text-xs font-bold uppercase tracking-wider text-amber-600 w-1/4">
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#FBBF24] w-1/4">
                   {t.governance.matrixHeaderAnthropic}
                 </th>
-                <th className="p-4 text-xs font-bold uppercase tracking-wider text-teal-600 w-1/4">
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#4ADE80] w-1/4">
                   {t.governance.matrixHeaderOpenAI}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {filteredThemes.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="p-8 text-center text-slate-500 text-sm">
+                  <td colSpan={4} className="p-8 text-center text-[#7E7A71] text-[14px]">
                     {t.governance.matrixNoResults}
                   </td>
                 </tr>
               ) : (
                 filteredThemes.map((theme) => (
-                  <tr key={theme.id} className="hover:bg-slate-50/80 transition-all">
-                    <td className="p-4 align-top border-r border-slate-100">
-                      <div className="flex items-start space-x-2">
-                        <span className="w-5 h-5 bg-indigo-50 text-indigo-600 text-xs font-bold rounded flex items-center justify-center shrink-0 mt-0.5">
+                  <tr key={theme.id}>
+                    <td className="align-top border-r border-[rgba(242,240,235,0.08)]">
+                      <div className="flex items-start gap-2.5">
+                        <span className="font-mono text-[11px] text-[#C9A84C] bg-[#C9A84C]/10 border border-[#C9A84C]/30 rounded px-1.5 py-0.5 shrink-0 mt-0.5">
                           L{theme.id}
                         </span>
                         <div>
-                          <h4 className="font-bold text-slate-900 text-sm">{theme.title}</h4>
-                          <p className="text-slate-500 text-xs mt-0.5">{theme.subtitle}</p>
+                          <div className="font-medium text-[#F2F0EB] text-[14px]">{theme.title}</div>
+                          <div className="text-[12px] text-[#7E7A71] mt-0.5">{theme.subtitle}</div>
                         </div>
                       </div>
                     </td>
-                    <td className="p-4 align-top border-r border-slate-100">
-                      <span className="text-xs font-bold text-blue-600 block mb-1">
+                    <td className="align-top border-r border-[rgba(242,240,235,0.08)]">
+                      <span className="text-[12px] font-mono text-[#60A5FA] block mb-1">
                         {theme.google.title}
                       </span>
-                      <p className="text-slate-605 text-xs leading-relaxed line-clamp-4 hover:line-clamp-none transition-all duration-200">
+                      <p className="text-[13px] font-light text-[#B0ABA0] leading-[1.55]">
                         {theme.google.text}
                       </p>
                     </td>
-                    <td className="p-4 align-top border-r border-slate-100">
-                      <span className="text-xs font-bold text-amber-600 block mb-1">
+                    <td className="align-top border-r border-[rgba(242,240,235,0.08)]">
+                      <span className="text-[12px] font-mono text-[#FBBF24] block mb-1">
                         {theme.anthropic.title}
                       </span>
-                      <p className="text-slate-605 text-xs leading-relaxed line-clamp-4 hover:line-clamp-none transition-all duration-200">
+                      <p className="text-[13px] font-light text-[#B0ABA0] leading-[1.55]">
                         {theme.anthropic.text}
                       </p>
                     </td>
-                    <td className="p-4 align-top">
-                      <span className="text-xs font-bold text-teal-600 block mb-1">
+                    <td className="align-top">
+                      <span className="text-[12px] font-mono text-[#4ADE80] block mb-1">
                         {theme.openai.title}
                       </span>
-                      <p className="text-slate-605 text-xs leading-relaxed line-clamp-4 hover:line-clamp-none transition-all duration-200">
+                      <p className="text-[13px] font-light text-[#B0ABA0] leading-[1.55]">
                         {theme.openai.text}
                       </p>
                     </td>
@@ -168,66 +148,100 @@ export const GovernanceMatrix = () => {
         </div>
       </div>
 
-      {/* Mobile view: Stacked Card Layout */}
-      <div className="md:hidden space-y-4">
-        {filteredThemes.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-6 text-center text-slate-500 text-sm shadow-xs">
-            {t.governance.matrixNoResults}
-          </div>
-        ) : (
-          filteredThemes.map((theme) => (
-            <div key={theme.id} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
-              {/* Card Header */}
-              <div className="flex items-start space-x-3 border-b border-slate-100 pb-3">
-                <span className="w-6 h-6 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-lg flex items-center justify-center shrink-0 mt-0.5">
-                  L{theme.id}
-                </span>
-                <div>
-                  <h4 className="font-bold text-slate-900 text-sm leading-snug">{theme.title}</h4>
-                  <p className="text-slate-500 text-[11px] mt-0.5">{theme.subtitle}</p>
-                </div>
-              </div>
-
-              {/* Provider Blocks */}
-              <div className="space-y-3">
-                {/* Google */}
-                <div className="bg-blue-50/20 border border-blue-50/60 rounded-xl p-3">
-                  <div className="flex items-center space-x-1.5 mb-1">
-                    <span className="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
-                    <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">
-                      Google: {theme.google.title}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">{theme.google.text}</p>
-                </div>
-
-                {/* Anthropic */}
-                <div className="bg-amber-50/20 border border-amber-50/60 rounded-xl p-3">
-                  <div className="flex items-center space-x-1.5 mb-1">
-                    <span className="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
-                    <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider">
-                      Anthropic: {theme.anthropic.title}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">{theme.anthropic.text}</p>
-                </div>
-
-                {/* OpenAI */}
-                <div className="bg-teal-50/20 border border-teal-50/60 rounded-xl p-3">
-                  <div className="flex items-center space-x-1.5 mb-1">
-                    <span className="w-1.5 h-1.5 bg-teal-500 rounded-full"></span>
-                    <span className="text-[10px] font-bold text-teal-600 uppercase tracking-wider">
-                      OpenAI: {theme.openai.title}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">{theme.openai.text}</p>
-                </div>
+      {/* Mobile Provider Cards */}
+      <div className="md:hidden space-y-4 mb-10">
+        {filteredThemes.map((theme) => (
+          <div key={theme.id} className="nl-sunken p-4 space-y-3">
+            <div className="flex items-start gap-2.5 border-b border-[rgba(242,240,235,0.08)] pb-3">
+              <span className="font-mono text-[11px] text-[#C9A84C] bg-[#C9A84C]/10 px-2 py-0.5 rounded">
+                L{theme.id}
+              </span>
+              <div>
+                <div className="font-medium text-[#F2F0EB] text-[14px]">{theme.title}</div>
+                <div className="text-[11px] text-[#7E7A71]">{theme.subtitle}</div>
               </div>
             </div>
-          ))
-        )}
+            {[
+              { label: 'Google', item: theme.google, color: 'text-[#60A5FA]' },
+              { label: 'Anthropic', item: theme.anthropic, color: 'text-[#FBBF24]' },
+              { label: 'OpenAI', item: theme.openai, color: 'text-[#4ADE80]' },
+            ].map((p) => (
+              <div key={p.label} className="bg-[#161618] p-3 rounded-[6px] border border-[rgba(242,240,235,0.08)]">
+                <div className={`text-[11px] font-mono uppercase ${p.color} mb-1`}>
+                  {p.label}: {p.item.title}
+                </div>
+                <p className="text-[12px] font-light text-[#B0ABA0] leading-[1.5]">{p.item.text}</p>
+              </div>
+            ))}
+          </div>
+        ))}
       </div>
-    </section>
+
+      {/* Concrete Regulatory & Standards Mapping Matrix (2025-2026) */}
+      <div className="pt-6 border-t border-[rgba(242,240,235,0.08)]">
+        <div className="flex items-center gap-2.5 mb-4">
+          <Scale className="w-4 h-4 text-[#C9A84C]" />
+          <h3 className="font-display text-[24px] text-[#F2F0EB]">
+            {lang === 'vi'
+              ? 'Đối chiếu Chuẩn mực Pháp lý & Kiểm toán (2025–2026)'
+              : 'Regulatory & Standards Mapping Matrix (2025–2026)'}
+          </h3>
+        </div>
+        <p className="text-[13px] font-light text-[#B0ABA0] mb-5 max-w-3xl">
+          {lang === 'vi'
+            ? 'Cách các khung an toàn nội bộ của phòng lab (RSP, Preparedness v2, FSF v3) ánh xạ trực tiếp sang nghĩa vụ pháp lý bắt buộc và chứng chỉ kiểm toán.'
+            : 'How frontier lab safety commitments translate into statutory obligations, compute thresholds, and auditable enterprise compliance artifacts.'}
+        </p>
+
+        <div className="nl-sunken overflow-x-auto">
+          <table className="w-full data-table border-collapse min-w-[760px]">
+            <thead>
+              <tr className="bg-[#161618]">
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#C9A84C]">
+                  {lang === 'vi' ? 'Chuẩn mực / Luật' : 'Framework / Law'}
+                </th>
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#7E7A71]">
+                  {lang === 'vi' ? 'Mốc hiệu lực' : 'Timeline'}
+                </th>
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#7E7A71]">
+                  {lang === 'vi' ? 'Ngưỡng kích hoạt' : 'Trigger Threshold'}
+                </th>
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#7E7A71]">
+                  {lang === 'vi' ? 'Kiểm soát bắt buộc' : 'Mandatory Controls'}
+                </th>
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#7E7A71]">
+                  {lang === 'vi' ? 'Hồ sơ bằng chứng' : 'Evidentiary Artifact'}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {standards.map((std) => (
+                <tr key={std.id}>
+                  <td className="align-top">
+                    <div className="text-[13px] font-medium text-[#F2F0EB]">{std.name}</div>
+                    <div className="text-[11px] font-mono text-[#7E7A71] mt-0.5">
+                      {std.jurisdiction}
+                    </div>
+                  </td>
+                  <td className="align-top text-[12px] font-mono text-[#B0ABA0]">
+                    {std.effectiveTimeline}
+                  </td>
+                  <td className="align-top text-[12px] font-mono text-[#C9A84C]">
+                    {std.triggerThreshold}
+                  </td>
+                  <td className="align-top text-[12px] font-light text-[#B0ABA0] leading-[1.5]">
+                    {std.mandatoryControls}
+                  </td>
+                  <td className="align-top text-[12px] font-light text-[#F2F0EB] leading-[1.5]">
+                    {std.evidentiaryArtifact}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </SectionCard>
   );
 };
 export default GovernanceMatrix;

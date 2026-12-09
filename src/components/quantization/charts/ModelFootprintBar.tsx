@@ -38,13 +38,13 @@ export const ModelFootprintBar = () => {
                     const y = yFor(t);
                     return (
                         <g key={t}>
-                            <line x1={x0} y1={y} x2={x0 + plotW} y2={y} stroke="#e2e8f0" strokeWidth={1} />
+                            <line x1={x0} y1={y} x2={x0 + plotW} y2={y} stroke="rgba(242,240,235,0.08)" strokeWidth={1} />
                             <text
                                 x={x0 - 12}
                                 y={y + 3}
                                 textAnchor="end"
                                 fontSize={10}
-                                fill="#64748b"
+                                fill="#7E7A71"
                                 fontFamily="JetBrains Mono, monospace"
                             >
                                 {t}
@@ -59,7 +59,7 @@ export const ModelFootprintBar = () => {
                     y={m.top + plotH / 2}
                     textAnchor="middle"
                     fontSize={10}
-                    fill="#64748b"
+                    fill="#7E7A71"
                     transform={`rotate(-90 18 ${m.top + plotH / 2})`}
                 >
                     WEIGHTS (GB · log scale)
@@ -86,7 +86,7 @@ export const ModelFootprintBar = () => {
                                             y={y - 5}
                                             textAnchor="middle"
                                             fontSize={9}
-                                            fill="#475569"
+                                            fill="#B0ABA0"
                                             fontFamily="JetBrains Mono, monospace"
                                         >
                                             {v >= 100 ? v.toFixed(0) : v}
@@ -99,7 +99,7 @@ export const ModelFootprintBar = () => {
                                 y={y1 + 22}
                                 textAnchor="middle"
                                 fontSize={11}
-                                fill="#334155"
+                                fill="#F2F0EB"
                             >
                                 {label}
                             </text>
@@ -112,7 +112,7 @@ export const ModelFootprintBar = () => {
                 {series.map((s) => (
                     <div key={s.label} className="flex items-center gap-2">
                         <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: s.color }} />
-                        <span className="text-[11px] text-slate-500">{s.label}</span>
+                        <span className="text-[11px] text-[#B0ABA0]">{s.label}</span>
                     </div>
                 ))}
             </div>

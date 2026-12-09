@@ -74,23 +74,23 @@ export const RooflineExplorer = () => {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Controls */}
-            <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 flex flex-col">
+            <div className="lg:col-span-5 rounded-2xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-6 flex flex-col">
                 <div className="flex items-center gap-2 mb-5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 border border-blue-200 text-blue-600">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#60A5FA]/10 border border-[#60A5FA]/30 text-[#60A5FA]">
                         <Gauge size={18} />
                     </span>
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">Roofline Explorer</h3>
-                        <p className="text-[11px] text-slate-500 font-mono">Intensity vs machine balance</p>
+                        <h3 className="text-sm font-bold text-[#F2F0EB]">Roofline Explorer</h3>
+                        <p className="text-[11px] text-[#7E7A71] font-mono">Intensity vs machine balance</p>
                     </div>
                 </div>
 
                 <label className="block mb-4">
-                    <span className="text-[10px] text-slate-500 font-mono block mb-1">GPU</span>
+                    <span className="text-[10px] text-[#7E7A71] font-mono block mb-1">GPU</span>
                     <select
                         value={gpuId}
                         onChange={(e) => setGpuId(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900 font-mono text-xs focus:outline-none focus:border-blue-500"
+                        className="w-full bg-[#161618] border border-[rgba(242,240,235,0.16)] rounded-lg p-2 text-[#F2F0EB] font-mono text-xs focus:outline-none focus:border-blue-500"
                     >
                         {GPU_OPTIONS.map((g) => (
                             <option key={g.id} value={g.id}>
@@ -99,14 +99,14 @@ export const RooflineExplorer = () => {
                         ))}
                     </select>
                 </label>
-                <p className="text-[10px] text-slate-400 mb-4 -mt-2">
+                <p className="text-[10px] text-[#7E7A71] mb-4 -mt-2">
                     B200 is excluded from the roofline: its dense compute is not stated in the sources.
                 </p>
 
                 <div className="mb-5">
                     <div className="flex justify-between text-xs mb-1">
-                        <span className="text-slate-500 font-mono" id="roofline-batch-label">Batch Size</span>
-                        <span className="text-slate-900 font-mono font-semibold">{batch}</span>
+                        <span className="text-[#7E7A71] font-mono" id="roofline-batch-label">Batch Size</span>
+                        <span className="text-[#F2F0EB] font-mono font-semibold">{batch}</span>
                     </div>
                     <input
                         type="range"
@@ -121,31 +121,31 @@ export const RooflineExplorer = () => {
                 </div>
 
                 <div className="grid grid-cols-3 gap-2.5 text-xs mb-5">
-                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                        <div className="text-slate-500 text-[10px] font-mono mb-1">INTENSITY</div>
-                        <div className="text-slate-900 font-mono font-bold">{intensity.toFixed(0)}</div>
+                    <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                        <div className="text-[#7E7A71] text-[10px] font-mono mb-1">INTENSITY</div>
+                        <div className="text-[#F2F0EB] font-mono font-bold">{intensity.toFixed(0)}</div>
                     </div>
-                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                        <div className="text-slate-500 text-[10px] font-mono mb-1">RIDGE</div>
-                        <div className="text-amber-600 font-mono font-bold">~{ridge}</div>
+                    <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                        <div className="text-[#7E7A71] text-[10px] font-mono mb-1">RIDGE</div>
+                        <div className="text-[#FBBF24] font-mono font-bold">~{ridge}</div>
                     </div>
-                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                        <div className="text-slate-500 text-[10px] font-mono mb-1">CORE USE</div>
-                        <div className="text-emerald-600 font-mono font-bold">{(utilization * 100).toFixed(0)}%</div>
+                    <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                        <div className="text-[#7E7A71] text-[10px] font-mono mb-1">CORE USE</div>
+                        <div className="text-[#4ADE80] font-mono font-bold">{(utilization * 100).toFixed(0)}%</div>
                     </div>
                 </div>
 
                 <div
                     className={`mt-auto p-4 rounded-xl border text-xs ${isComputeBound
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                        : 'bg-rose-50 border-rose-200 text-rose-700'
+                        ? 'bg-[#4ADE80]/10 border-[#4ADE80]/30 text-[#4ADE80]'
+                        : 'bg-[#EF4444]/10 border-[#EF4444]/30 text-[#EF4444]'
                         }`}
                 >
                     <div className="flex items-center gap-1.5 font-bold font-mono mb-1">
                         {isComputeBound ? <Cpu size={14} /> : <Activity size={14} />}
                         {isComputeBound ? 'COMPUTE BOUND' : 'MEMORY BANDWIDTH BOUND'}
                     </div>
-                    <p className="text-[11px] leading-relaxed text-slate-600">
+                    <p className="text-[11px] leading-relaxed text-[#B0ABA0]">
                         {isComputeBound
                             ? 'Tensor Cores are saturated. Throughput scales with FLOPs; quantization now needs native low-bit GEMMs.'
                             : 'The arithmetic intensity sits below the ridge point, so the cores wait on HBM. Batching and KV compression are the levers.'}
@@ -154,14 +154,14 @@ export const RooflineExplorer = () => {
             </div>
 
             {/* Chart */}
-            <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6">
+            <div className="lg:col-span-7 rounded-2xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-6">
                 <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Roofline model chart">
                     {ticks.map((t) => {
                         const x = xFor(t);
                         return (
                             <g key={t}>
-                                <line x1={x} y1={m.top} x2={x} y2={y1} stroke="#e2e8f0" strokeWidth={1} />
-                                <text x={x} y={y1 + 16} textAnchor="middle" fontSize={9} fill="#64748b" fontFamily={CHART_FONT}>
+                                <line x1={x} y1={m.top} x2={x} y2={y1} stroke="rgba(242,240,235,0.10)" strokeWidth={1} />
+                                <text x={x} y={y1 + 16} textAnchor="middle" fontSize={9} fill="#7E7A71" fontFamily={CHART_FONT}>
                                     {t}
                                 </text>
                             </g>
@@ -172,7 +172,7 @@ export const RooflineExplorer = () => {
                         return (
                             <g key={v}>
                                 <line x1={x0} y1={y} x2={x0 + plotW} y2={y} stroke="#f1f5f9" strokeWidth={1} />
-                                <text x={x0 - 10} y={y + 3} textAnchor="end" fontSize={9} fill="#64748b" fontFamily={CHART_FONT}>
+                                <text x={x0 - 10} y={y + 3} textAnchor="end" fontSize={9} fill="#7E7A71" fontFamily={CHART_FONT}>
                                     {v}
                                 </text>
                             </g>
@@ -180,7 +180,7 @@ export const RooflineExplorer = () => {
                     })}
 
                     {/* axes titles */}
-                    <text x={x0 + plotW / 2} y={H - 8} textAnchor="middle" fontSize={9} fill="#64748b">
+                    <text x={x0 + plotW / 2} y={H - 8} textAnchor="middle" fontSize={9} fill="#7E7A71">
                         ARITHMETIC INTENSITY (FLOPs / byte)
                     </text>
                     <text
@@ -188,7 +188,7 @@ export const RooflineExplorer = () => {
                         y={m.top + plotH / 2}
                         textAnchor="middle"
                         fontSize={9}
-                        fill="#64748b"
+                        fill="#7E7A71"
                         transform={`rotate(-90 ${axisPivotX} ${m.top + plotH / 2})`}
                     >
                         THROUGHPUT (TFLOPs)
@@ -213,15 +213,15 @@ export const RooflineExplorer = () => {
                     </text>
 
                     {/* operating point */}
-                    <circle cx={pointX} cy={pointY} r={7} fill={isComputeBound ? '#10b981' : '#f43f5e'} fillOpacity={0.9} stroke="#fff" strokeWidth={2} />
-                    <text x={pointX} y={pointY - 14} textAnchor="middle" fontSize={10} fill="#0f172a" fontFamily={CHART_FONT} fontWeight={700}>
+                    <circle cx={pointX} cy={pointY} r={7} fill={isComputeBound ? '#4ADE80' : '#EF4444'} fillOpacity={0.95} stroke="#0C0C0E" strokeWidth={2} />
+                    <text x={pointX} y={pointY - 14} textAnchor="middle" fontSize={10} fill="#F2F0EB" fontFamily={CHART_FONT} fontWeight={700}>
                         {fmtTflops(Math.min(intensity * gpu.bandwidth, gpu.compute))}
                     </text>
                 </svg>
 
-                <p className="mt-3 text-[11px] text-slate-500">
+                <p className="mt-3 text-[11px] text-[#7E7A71]">
                     The solid line is the bandwidth-bound slope; the dashed line is the compute ceiling. The ridge point is where
-                    they meet — {gpu.label} sits at <strong className="text-amber-600">~{ridge} FLOPs/byte</strong>.
+                    they meet — {gpu.label} sits at <strong className="text-[#FBBF24]">~{ridge} FLOPs/byte</strong>.
                 </p>
             </div>
         </div>

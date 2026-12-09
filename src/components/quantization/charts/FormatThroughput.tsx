@@ -34,11 +34,11 @@ export const FormatThroughput = () => {
                                 y={y + 21}
                                 textAnchor="end"
                                 fontSize={11}
-                                fill="#334155"
+                                fill="#B0ABA0"
                             >
                                 {label}
                             </text>
-                            <rect x={left} y={y + 6} width={barMaxW} height={20} rx={5} fill="#f1f5f9" stroke="#e2e8f0" strokeWidth={1} />
+                            <rect x={left} y={y + 6} width={barMaxW} height={20} rx={5} fill="#060607" stroke="rgba(242,240,235,0.08)" strokeWidth={1} />
                             <rect x={left} y={y + 6} width={bw} height={20} rx={5} fill={colors[i]} fillOpacity={0.9}>
                                 <title>{`${label}: ${data[i]}× BF16`}</title>
                             </rect>
@@ -46,7 +46,7 @@ export const FormatThroughput = () => {
                                 x={left + bw + 10}
                                 y={y + 21}
                                 fontSize={11}
-                                fill="#0f172a"
+                                fill="#F2F0EB"
                                 fontFamily="JetBrains Mono, monospace"
                                 fontWeight={700}
                             >
@@ -56,7 +56,7 @@ export const FormatThroughput = () => {
                     );
                 })}
             </svg>
-            <p className="mt-2 text-center text-[11px] text-slate-500">
+            <p className="mt-2 text-center text-[11px] text-[#7E7A71]">
                 Relative dense compute throughput, normalised to BF16 = 1.0× (illustrative vendor figures).
             </p>
         </div>

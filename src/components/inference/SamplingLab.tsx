@@ -96,15 +96,15 @@ export const SamplingLab = () => {
         .reduce((a, b) => a + b.p, 0);
 
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="rounded-2xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                 <div className="flex items-center gap-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-600">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#C9A84C]/12 border border-[#C9A84C]/35 text-[#C9A84C]">
                         <SlidersHorizontal size={18} />
                     </span>
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">Decoding & Sampling Lab</h3>
-                        <p className="text-[11px] text-slate-500 font-mono">Truncate the tail, then renormalize</p>
+                        <h3 className="text-sm font-bold text-[#F2F0EB]">Decoding & Sampling Lab</h3>
+                        <p className="text-[11px] text-[#7E7A71] font-mono">Truncate the tail, then renormalize</p>
                     </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -116,8 +116,8 @@ export const SamplingLab = () => {
                                 onClick={() => setStrategy(s.id)}
                                 aria-pressed={active}
                                 className={`px-3 py-1.5 rounded-lg border text-[11px] font-semibold transition cursor-pointer ${active
-                                    ? 'bg-cyan-600 border-cyan-600 text-white'
-                                    : 'bg-white border-slate-200 text-slate-600 hover:border-cyan-300'
+                                    ? 'bg-[#C9A84C] border-[#C9A84C] text-[#0C0C0E]'
+                                    : 'bg-[#161618] border-[rgba(242,240,235,0.08)] text-[#B0ABA0] hover:border-[#C9A84C]/50'
                                     }`}
                             >
                                 {s.label}
@@ -130,7 +130,7 @@ export const SamplingLab = () => {
             {/* Controls */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <label className="block">
-                    <span className="text-[10px] text-slate-500 font-mono flex items-center gap-1.5 mb-1">
+                    <span className="text-[10px] text-[#7E7A71] font-mono flex items-center gap-1.5 mb-1">
                         <Thermometer size={11} /> TEMPERATURE · {temp.toFixed(1)}
                     </span>
                     <input
@@ -146,25 +146,25 @@ export const SamplingLab = () => {
 
                 {strategy === 'topk' && (
                     <label className="block">
-                        <span className="text-[10px] text-slate-500 font-mono mb-1 block">TOP-K · {topK}</span>
+                        <span className="text-[10px] text-[#7E7A71] font-mono mb-1 block">TOP-K · {topK}</span>
                         <input type="range" min={1} max={10} step={1} value={topK} onChange={(e) => setTopK(Number(e.target.value))} className="w-full accent-cyan-500 cursor-pointer" />
                     </label>
                 )}
                 {strategy === 'topp' && (
                     <label className="block">
-                        <span className="text-[10px] text-slate-500 font-mono mb-1 block">TOP-P · {topP.toFixed(2)}</span>
+                        <span className="text-[10px] text-[#7E7A71] font-mono mb-1 block">TOP-P · {topP.toFixed(2)}</span>
                         <input type="range" min={0.5} max={1} step={0.01} value={topP} onChange={(e) => setTopP(Number(e.target.value))} className="w-full accent-cyan-500 cursor-pointer" />
                     </label>
                 )}
                 {strategy === 'minp' && (
                     <label className="block">
-                        <span className="text-[10px] text-slate-500 font-mono mb-1 block">MIN-P · {minP.toFixed(2)}</span>
+                        <span className="text-[10px] text-[#7E7A71] font-mono mb-1 block">MIN-P · {minP.toFixed(2)}</span>
                         <input type="range" min={0.02} max={0.5} step={0.01} value={minP} onChange={(e) => setMinP(Number(e.target.value))} className="w-full accent-cyan-500 cursor-pointer" />
                     </label>
                 )}
                 {strategy === 'beam' && (
                     <label className="block">
-                        <span className="text-[10px] text-slate-500 font-mono mb-1 block">BEAMS · {beams}</span>
+                        <span className="text-[10px] text-[#7E7A71] font-mono mb-1 block">BEAMS · {beams}</span>
                         <input type="range" min={2} max={8} step={1} value={beams} onChange={(e) => setBeams(Number(e.target.value))} className="w-full accent-cyan-500 cursor-pointer" />
                     </label>
                 )}
@@ -177,16 +177,16 @@ export const SamplingLab = () => {
                     const width = (d.p / maxRenorm) * 100;
                     return (
                         <div key={d.token} className="flex items-center gap-3">
-                            <span className={`w-20 shrink-0 text-[11px] font-mono text-right ${isKept ? 'text-slate-700' : 'text-slate-300 line-through'}`}>
+                            <span className={`w-20 shrink-0 text-[11px] font-mono text-right ${isKept ? 'text-[#B0ABA0]' : 'text-[#7E7A71] line-through'}`}>
                                 {d.token}
                             </span>
-                            <div className="flex-1 h-5 bg-slate-50 rounded-md overflow-hidden border border-slate-100">
+                            <div className="flex-1 h-5 bg-[#060607] rounded-md overflow-hidden border border-[rgba(242,240,235,0.08)]">
                                 <div
-                                    className={`h-full rounded-md transition-all duration-300 ${isKept ? 'bg-cyan-500' : 'bg-slate-200'}`}
+                                    className={`h-full rounded-md transition-all duration-300 ${isKept ? 'bg-[#C9A84C]' : 'bg-[rgba(242,240,235,0.12)]'}`}
                                     style={{ width: `${width}%` }}
                                 />
                             </div>
-                            <span className={`w-14 shrink-0 text-[10px] font-mono text-right ${isKept ? 'text-cyan-700' : 'text-slate-300'}`}>
+                            <span className={`w-14 shrink-0 text-[10px] font-mono text-right ${isKept ? 'text-[#C9A84C]' : 'text-[#7E7A71]'}`}>
                                 {(d.p * 100).toFixed(1)}%
                             </span>
                         </div>
@@ -195,25 +195,25 @@ export const SamplingLab = () => {
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 text-xs">
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-slate-500 text-[10px] font-mono mb-1">CANDIDATES</div>
-                    <div className="text-slate-900 font-mono font-bold">{keptCount} / {VOCAB.length}</div>
+                <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                    <div className="text-[#7E7A71] text-[10px] font-mono mb-1">CANDIDATES</div>
+                    <div className="text-[#F2F0EB] font-mono font-bold">{keptCount} / {VOCAB.length}</div>
                 </div>
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-slate-500 text-[10px] font-mono mb-1">KEPT MASS</div>
-                    <div className="text-cyan-700 font-mono font-bold">{(keptMass * 100).toFixed(1)}%</div>
-                    <div className="text-slate-400 text-[9px] font-mono mt-0.5">renormalized → 100%</div>
+                <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                    <div className="text-[#7E7A71] text-[10px] font-mono mb-1">KEPT MASS</div>
+                    <div className="text-[#60A5FA] font-mono font-bold">{(keptMass * 100).toFixed(1)}%</div>
+                    <div className="text-[#7E7A71] text-[9px] font-mono mt-0.5">renormalized → 100%</div>
                 </div>
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-slate-500 text-[10px] font-mono mb-1">TOP TOKEN</div>
-                    <div className="text-slate-900 font-mono font-bold truncate">
+                <div className="p-3 rounded-lg bg-[#060607] border border-[rgba(242,240,235,0.08)]">
+                    <div className="text-[#7E7A71] text-[10px] font-mono mb-1">TOP TOKEN</div>
+                    <div className="text-[#F2F0EB] font-mono font-bold truncate">
                         {[...distribution].sort((a, b) => b.p - a.p)[0].token}
                     </div>
                 </div>
             </div>
 
-            <p className="mt-4 text-[11px] text-slate-500 leading-relaxed flex items-start gap-1.5">
-                <Scissors size={12} className="mt-0.5 shrink-0 text-cyan-600" />
+            <p className="mt-4 text-[11px] text-[#7E7A71] leading-relaxed flex items-start gap-1.5">
+                <Scissors size={12} className="mt-0.5 shrink-0 text-[#60A5FA]" />
                 {strategy === 'greedy' && 'Temperature 0 collapses the distribution onto the argmax — deterministic but prone to repetition.'}
                 {strategy === 'topk' && 'A static k ignores entropy: too tight when the model is uncertain, too loose when it is 99% confident.'}
                 {strategy === 'topp' && 'Nucleus sampling expands and shrinks the pool by cumulative probability — but a flat tail can still admit bad tokens.'}

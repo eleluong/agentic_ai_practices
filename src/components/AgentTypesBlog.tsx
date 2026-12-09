@@ -1,1147 +1,146 @@
 import {
-    MessageSquare,
-    Workflow,
-    Bot,
-    ArrowRight,
-    CheckCircle2,
-    AlertTriangle,
-    Scale,
-    Gauge,
-    Coins,
-    Route,
-    ListChecks,
-    ShieldCheck,
-    Lightbulb,
-    Layers,
-    GitBranch,
-    Copy,
-    Check,
-    Database,
-    PenTool,
-    Eye,
-    Cpu,
-    Play,
-    RotateCcw,
-    Terminal,
-    Timer,
-    LoaderCircle,
+  MessageSquare,
+  Workflow,
+  Bot,
+  ArrowRight,
+  CheckCircle2,
+  AlertTriangle,
+  Route,
+  ShieldCheck,
+  Lightbulb,
+  Database,
+  PenTool,
+  Eye,
+  Cpu,
+  Play,
+  RotateCcw,
+  Terminal,
+  Timer,
+  LoaderCircle,
+  Check,
 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import type { ComponentType } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { translations } from '../data/translations';
+import type { AppView } from '../utils/router';
+import { AnchorRail, CodePanel, HubBridge, HubHero, SectionCard, SourcesFooter } from './ui/NoirLuxe';
 
-/* ------------------------------------------------------------------ */
-/*  Live Lab: execution data per architecture type                     */
-/* ------------------------------------------------------------------ */
+interface AgentTypesBlogProps {
+  onNavigate?: (view: AppView) => void;
+}
 
 type SimType = 'llm' | 'workflow' | 'agent';
 type SimNodeKey = 'input' | 'call' | 'gate' | 'query' | 'draft' | 'plan' | 'act' | 'observe' | 'output';
 
-interface SimNode { label: string; icon: SimNodeKey; at: number }
-interface SimLine { text: string; tone: string }
+interface SimNode {
+  label: string;
+  icon: SimNodeKey;
+  at: number;
+}
+interface SimLine {
+  text: string;
+  tone: string;
+}
 
 const NODE_ICONS: Record<SimNodeKey, ComponentType<{ className?: string }>> = {
-    input: MessageSquare,
-    call: Cpu,
-    gate: ShieldCheck,
-    query: Database,
-    draft: PenTool,
-    plan: Route,
-    act: Bot,
-    observe: Eye,
-    output: CheckCircle2,
+  input: MessageSquare,
+  call: Cpu,
+  gate: ShieldCheck,
+  query: Database,
+  draft: PenTool,
+  plan: Route,
+  act: Bot,
+  observe: Eye,
+  output: CheckCircle2,
 };
 
-const SIM_META: Record<SimType, {
+const SIM_META: Record<
+  SimType,
+  {
     label: string;
-    tag: string;
-    accentText: string;
-    accentRing: string;
-    bar: string;
-    dot: string;
+    accent: string;
     calls: number;
     latencyMs: number;
     costX: number;
     nodes: SimNode[];
     script: SimLine[];
-}> = {
-    llm: {
-        label: 'LLM Call',
-        tag: '🎯',
-        accentText: 'text-blue-600',
-        accentRing: 'border-blue-400',
-        bar: 'from-blue-500 to-indigo-500',
-        dot: 'bg-blue-500',
-        calls: 1,
-        latencyMs: 800,
-        costX: 1,
-        nodes: [
-            { label: 'Input', icon: 'input', at: 0 },
-            { label: 'LLM Call', icon: 'call', at: 1 },
-            { label: 'Output', icon: 'output', at: 2 },
-        ],
-        script: [
-            { text: '▶ call #1 · POST /v1/chat/completions (zero tools)', tone: 'text-blue-400' },
-            { text: '   prompt: classify + extract (few-shot, structured output)', tone: 'text-slate-400' },
-            { text: '⏎ parse: { intent: "refund", priority: "high", conf: 0.93 }', tone: 'text-slate-300' },
-            { text: '✅ 1 call · no loops · emit answer', tone: 'text-emerald-400' },
-        ],
-    },
-    workflow: {
-        label: 'Agentic Workflow',
-        tag: '🔀',
-        accentText: 'text-emerald-600',
-        accentRing: 'border-emerald-400',
-        bar: 'from-emerald-500 to-teal-500',
-        dot: 'bg-emerald-500',
-        calls: 5,
-        latencyMs: 3400,
-        costX: 6,
-        nodes: [
-            { label: 'Extract', icon: 'query', at: 0 },
-            { label: 'Schema Gate', icon: 'gate', at: 1 },
-            { label: 'Query KB', icon: 'query', at: 2 },
-            { label: 'Draft', icon: 'draft', at: 3 },
-            { label: 'Rule Gate', icon: 'gate', at: 4 },
-            { label: 'Output', icon: 'output', at: 5 },
-        ],
-        script: [
-            { text: '[1/6] extract entities from ticket', tone: 'text-blue-400' },
-            { text: '[2/6] gate · schema validation → PASS', tone: 'text-emerald-400' },
-            { text: '[3/6] query knowledge base (top-3 chunks)', tone: 'text-slate-300' },
-            { text: '[4/6] draft response from grounded context', tone: 'text-blue-300' },
-            { text: '[5/6] gate · business-rule check → PASS', tone: 'text-emerald-400' },
-            { text: '[6/6] emit final answer + node telemetry', tone: 'text-slate-300' },
-        ],
-    },
-    agent: {
-        label: 'Autonomous Agent',
-        tag: '🤖',
-        accentText: 'text-rose-600',
-        accentRing: 'border-rose-400',
-        bar: 'from-rose-500 to-orange-500',
-        dot: 'bg-rose-500',
-        calls: 14,
-        latencyMs: 9800,
-        costX: 24,
-        nodes: [
-            { label: 'Plan', icon: 'plan', at: 0 },
-            { label: 'Act #1', icon: 'act', at: 1 },
-            { label: 'Observe #1', icon: 'observe', at: 3 },
-            { label: 'Act #2', icon: 'act', at: 4 },
-            { label: 'Observe #2', icon: 'observe', at: 6 },
-            { label: 'Done', icon: 'output', at: 7 },
-        ],
-        script: [
-            { text: '[plan] goal: resolve ticket autonomously', tone: 'text-rose-300' },
-            { text: '[act] classify_ticket() → intent=refund', tone: 'text-blue-400' },
-            { text: '[observe] refund policies available: 2', tone: 'text-slate-300' },
-            { text: '[act] look_up_policy("refund") → 2 policies', tone: 'text-blue-400' },
-            { text: '[observe] policy #1 matches: 14-day window', tone: 'text-slate-300' },
-            { text: '[act] draft_reply(policy#1) → draft ok', tone: 'text-blue-400' },
-            { text: '[check] confidence 0.92 ≥ 0.85 · budget left: 62%', tone: 'text-amber-300' },
-            { text: '[done] goal met → emit resolution', tone: 'text-emerald-400' },
-        ],
-    },
+  }
+> = {
+  llm: {
+    label: 'LLM Call',
+    accent: 'text-[#60A5FA]',
+    calls: 1,
+    latencyMs: 800,
+    costX: 1,
+    nodes: [
+      { label: 'Input', icon: 'input', at: 0 },
+      { label: 'LLM Call', icon: 'call', at: 1 },
+      { label: 'Output', icon: 'output', at: 2 },
+    ],
+    script: [
+      { text: '▶ call #1 · POST /v1/chat/completions (zero tools)', tone: 'text-[#60A5FA]' },
+      { text: '  prompt: classify + extract (few-shot, structured output)', tone: 'text-[#B0ABA0]' },
+      { text: '⏎ parse: { intent: "refund", priority: "high", conf: 0.93 }', tone: 'text-[#F2F0EB]' },
+      { text: '✓ 1 call · no loops · emit answer', tone: 'text-[#4ADE80]' },
+    ],
+  },
+  workflow: {
+    label: 'Agentic Workflow',
+    accent: 'text-[#4ADE80]',
+    calls: 5,
+    latencyMs: 3400,
+    costX: 6,
+    nodes: [
+      { label: 'Extract', icon: 'query', at: 0 },
+      { label: 'Schema Gate', icon: 'gate', at: 1 },
+      { label: 'Query KB', icon: 'query', at: 2 },
+      { label: 'Draft', icon: 'draft', at: 3 },
+      { label: 'Rule Gate', icon: 'gate', at: 4 },
+      { label: 'Output', icon: 'output', at: 5 },
+    ],
+    script: [
+      { text: '[1/6] extract entities from ticket', tone: 'text-[#60A5FA]' },
+      { text: '[2/6] gate · schema validation -> PASS', tone: 'text-[#4ADE80]' },
+      { text: '[3/6] query knowledge base (top-3 chunks)', tone: 'text-[#B0ABA0]' },
+      { text: '[4/6] draft response from grounded context', tone: 'text-[#60A5FA]' },
+      { text: '[5/6] gate · business-rule check -> PASS', tone: 'text-[#4ADE80]' },
+      { text: '[6/6] emit final answer + node telemetry', tone: 'text-[#F2F0EB]' },
+    ],
+  },
+  agent: {
+    label: 'Autonomous Agent',
+    accent: 'text-[#C9A84C]',
+    calls: 14,
+    latencyMs: 9800,
+    costX: 24,
+    nodes: [
+      { label: 'Plan', icon: 'plan', at: 0 },
+      { label: 'Act #1', icon: 'act', at: 1 },
+      { label: 'Observe #1', icon: 'observe', at: 3 },
+      { label: 'Act #2', icon: 'act', at: 4 },
+      { label: 'Observe #2', icon: 'observe', at: 6 },
+      { label: 'Done', icon: 'output', at: 7 },
+    ],
+    script: [
+      { text: '[plan] goal: resolve ticket autonomously', tone: 'text-[#C9A84C]' },
+      { text: '[act] classify_ticket() -> intent=refund', tone: 'text-[#60A5FA]' },
+      { text: '[observe] refund policies available: 2', tone: 'text-[#B0ABA0]' },
+      { text: '[act] look_up_policy("refund") -> 2 policies', tone: 'text-[#60A5FA]' },
+      { text: '[observe] policy #1 matches: 14-day window', tone: 'text-[#B0ABA0]' },
+      { text: '[act] draft_reply(policy#1) -> draft ok', tone: 'text-[#60A5FA]' },
+      { text: '[check] confidence 0.92 >= 0.85 · budget left: 62%', tone: 'text-[#FBBF24]' },
+      { text: '[done] goal met -> emit resolution', tone: 'text-[#4ADE80]' },
+    ],
+  },
 };
 
 const QUIZ_QUESTIONS: { key: 'q1' | 'q2' | 'q3'; text: string; hint: string }[] = [
-    { key: 'q1', text: 'Can it be solved in ONE call with acceptable accuracy?', hint: 'No tools, no lookups, first-shot accuracy is enough.' },
-    { key: 'q2', text: 'Can you enumerate the steps at design time?', hint: 'You can draw the flowchart on a whiteboard today.' },
-    { key: 'q3', text: 'Is the path unknowable AND do guardrails exist?', hint: 'Budget caps, sandbox, idempotent tools, human approval.' },
+  { key: 'q1', text: 'Can it be solved in ONE call with acceptable accuracy?', hint: 'No tools, no lookups, first-shot accuracy suffices.' },
+  { key: 'q2', text: 'Can you enumerate the steps at design time?', hint: 'You can draw the DAG flowchart on a whiteboard today.' },
+  { key: 'q3', text: 'Is the path unknowable AND do guardrails exist?', hint: 'Budget caps, sandboxed tools, idempotency, human approval.' },
 ];
 
-/**
- * Agent Types Blog — LLM Call vs. Agentic Workflow vs. Autonomous Agent.
- * Mirrors references_doc/agentic_types/README.md as an interactive blog page.
- */
-export const AgentTypesBlog = () => {
-    const { lang } = useLanguage();
-    const t = translations[lang];
-    const [copied, setCopied] = useState(false);
-
-    // ---- Live Lab: simulator state ----
-    const [simType, setSimType] = useState<SimType>('workflow');
-    const [simTask, setSimTask] = useState<'ticket' | 'code' | 'research'>('ticket');
-    const [simRunning, setSimRunning] = useState(false);
-    const [simStep, setSimStep] = useState(-1);
-    const [simLogs, setSimLogs] = useState<SimLine[]>([]);
-    const [simProgress, setSimProgress] = useState(0);
-    const [simStatus, setSimStatus] = useState<'Ready' | 'Running…' | 'Complete'>('Ready');
-    const simTimersRef = useRef<number[]>([]);
-    const simConsoleRef = useRef<HTMLDivElement>(null);
-
-    const runSim = () => {
-        simTimersRef.current.forEach(clearTimeout);
-        simTimersRef.current = [];
-        const meta = SIM_META[simType];
-        const taskWeight = simTask === 'ticket' ? 1 : simTask === 'code' ? 1.4 : 1.8;
-
-        setSimRunning(true);
-        setSimStatus('Running…');
-        setSimLogs([]);
-        setSimStep(-1);
-        setSimProgress(4);
-
-        const timers: number[] = [];
-        let delay = 250;
-        meta.script.forEach((line, i) => {
-            const t = window.setTimeout(() => {
-                setSimStep(i);
-                setSimLogs((prev) => [...prev, line]);
-                setSimProgress(Math.min(8 + Math.round(((i + 1) / meta.script.length) * 88), 96));
-            }, delay);
-            timers.push(t);
-            delay += i === 0 ? 550 : 700;
-        });
-
-        const finish = window.setTimeout(() => {
-            setSimProgress(100);
-            setSimStep(meta.nodes.length);
-            setSimStatus('Complete');
-            setSimRunning(false);
-            setSimLogs((prev) => [
-                ...prev,
-                {
-                    text: `✅ [done] ${meta.script.length} steps · ${meta.calls} calls · ~${Math.round(meta.latencyMs * taskWeight)}ms · ${Math.round(meta.costX * taskWeight)}× cost`,
-                    tone: 'text-emerald-400 font-bold',
-                },
-            ]);
-        }, delay + 150);
-        timers.push(finish);
-        simTimersRef.current = timers;
-    };
-
-    const resetSim = () => {
-        simTimersRef.current.forEach(clearTimeout);
-        simTimersRef.current = [];
-        setSimRunning(false);
-        setSimStatus('Ready');
-        setSimLogs([]);
-        setSimStep(-1);
-        setSimProgress(0);
-    };
-
-    useEffect(() => {
-        if (simConsoleRef.current) {
-            simConsoleRef.current.scrollTop = simConsoleRef.current.scrollHeight;
-        }
-    }, [simLogs]);
-
-    useEffect(() => {
-        return () => {
-            simTimersRef.current.forEach(clearTimeout);
-        };
-    }, []);
-
-    // ---- Live Lab: quiz state ----
-    const [quiz, setQuiz] = useState<{ q1: boolean | null; q2: boolean | null; q3: boolean | null }>({ q1: null, q2: null, q3: null });
-    const quizComplete = quiz.q1 !== null && quiz.q2 !== null && quiz.q3 !== null;
-    const quizRecommendation: 'llm' | 'workflow' | 'agent' | 'shrink' | null = (() => {
-        if (!quizComplete) return null;
-        if (quiz.q1) return 'llm';
-        if (quiz.q2) return 'workflow';
-        if (quiz.q3) return 'agent';
-        return 'shrink';
-    })();
-    const answerQuiz = (key: 'q1' | 'q2' | 'q3', value: boolean) => {
-        setQuiz((prev) => ({ ...prev, [key]: value }));
-    };
-
-    // ---- Live Lab: meters (live per selected type) ----
-    const meters = SIM_META[simType];
-    const latencyPct = Math.min(100, Math.round((meters.latencyMs / 10000) * 100));
-    const costPct = Math.min(100, Math.round(meters.costX * 4));
-
-    const scrollToAnchor = (id: string) => {
-        const el = document.getElementById(id);
-        if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
-        }
-    };
-
-    const handleCopy = (code: string) => {
-        navigator.clipboard.writeText(code);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-    };
-
-    return (
-        <div className="space-y-16">
-            {/* ===================== HERO ===================== */}
-            <div className="text-center max-w-4xl mx-auto pt-6">
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest inline-flex items-center mb-6">
-                    <span className="w-1.5 h-1.5 bg-orange-500 rounded-full mr-1.5 animate-pulse"></span>
-                    Agent Architecture Playbook
-                </span>
-                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-slate-900 via-slate-800 to-slate-700 leading-tight">
-                    LLM Call vs. Agentic Workflow vs. Autonomous Agent
-                </h1>
-                <p className="mt-4 text-base sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-                    These three patterns are not a ladder you must climb — they are a spectrum of{" "}
-                    <strong className="text-slate-800">control vs. autonomy</strong>. The winning move is picking the{" "}
-                    <em>least</em> autonomous option that still solves the problem.
-                </p>
-
-                {/* 3 quick-nav cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left mt-10">
-                    <button
-                        onClick={() => scrollToAnchor('llm-call')}
-                        className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-blue-400 hover:shadow-md transition group text-left cursor-pointer"
-                    >
-                        <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                            <MessageSquare className="w-5 h-5" />
-                        </div>
-                        <div className="text-[10px] font-mono text-blue-600 font-bold uppercase tracking-wider mb-1">Pattern 1</div>
-                        <div className="text-base font-bold text-slate-900">LLM Call</div>
-                        <div className="text-xs text-slate-500 mt-1">One prompt in, one completion out. Zero tooling.</div>
-                    </button>
-
-                    <button
-                        onClick={() => scrollToAnchor('agentic-workflow')}
-                        className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-emerald-400 hover:shadow-md transition group text-left cursor-pointer"
-                    >
-                        <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                            <Workflow className="w-5 h-5" />
-                        </div>
-                        <div className="text-[10px] font-mono text-emerald-600 font-bold uppercase tracking-wider mb-1">Pattern 2</div>
-                        <div className="text-base font-bold text-slate-900">Agentic Workflow</div>
-                        <div className="text-xs text-slate-500 mt-1">Your code orchestrates fixed steps. The model thinks.</div>
-                    </button>
-
-                    <button
-                        onClick={() => scrollToAnchor('autonomous-agent')}
-                        className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-rose-400 hover:shadow-md transition group text-left cursor-pointer"
-                    >
-                        <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                            <Bot className="w-5 h-5" />
-                        </div>
-                        <div className="text-[10px] font-mono text-rose-600 font-bold uppercase tracking-wider mb-1">Pattern 3</div>
-                        <div className="text-base font-bold text-slate-900">Autonomous Agent</div>
-                        <div className="text-xs text-slate-500 mt-1">The model decides its own path until the goal is met.</div>
-                    </button>
-                </div>
-            </div>
-
-            {/* ===================== ONE-SENTENCE VERSION ===================== */}
-            <section className="bg-white border border-slate-200/80 shadow-xs rounded-2xl p-6 sm:p-8">
-                <div className="flex items-center gap-2 text-orange-600 text-xs font-mono font-bold uppercase tracking-wider mb-2">
-                    <Lightbulb className="w-4 h-4" /> The One-Sentence Version
-                </div>
-                <h2 className="text-2xl font-extrabold text-slate-900 mb-5">Who owns the control flow?</h2>
-                <div className="grid md:grid-cols-3 gap-4">
-                    <div className="p-4 rounded-xl bg-blue-50/80 border border-blue-100">
-                        <div className="flex items-center gap-2 font-bold text-blue-700 mb-2 text-sm">
-                            <MessageSquare className="w-4 h-4" /> LLM Call
-                        </div>
-                        <p className="text-xs text-blue-950 leading-relaxed">
-                            You ask the model to <strong>produce something</strong> once. Zero tooling. Your code handles the rest.
-                        </p>
-                    </div>
-                    <div className="p-4 rounded-xl bg-emerald-50/80 border border-emerald-100">
-                        <div className="flex items-center gap-2 font-bold text-emerald-700 mb-2 text-sm">
-                            <Workflow className="w-4 h-4" /> Agentic Workflow
-                        </div>
-                        <p className="text-xs text-emerald-950 leading-relaxed">
-                            <strong>You orchestrate</strong> many calls and tools along a fixed path. The model thinks; the code decides.
-                        </p>
-                    </div>
-                    <div className="p-4 rounded-xl bg-rose-50/80 border border-rose-100">
-                        <div className="flex items-center gap-2 font-bold text-rose-700 mb-2 text-sm">
-                            <Bot className="w-4 h-4" /> Autonomous Agent
-                        </div>
-                        <p className="text-xs text-rose-950 leading-relaxed">
-                            <strong>The model decides</strong> its own path, loops until done, and calls tools on its own. It both thinks <em>and</em> decides.
-                        </p>
-                    </div>
-                </div>
-                <p className="mt-5 text-sm text-slate-600 bg-slate-50 border border-slate-100 rounded-xl p-4">
-                    The real axis is: <strong className="text-slate-900">who owns the control flow — your code or the model?</strong>
-                </p>
-            </section>
-
-            {/* ===================== COMPARISON MATRIX ===================== */}
-            <section id="comparison-matrix" className="scroll-mt-24 bg-white border border-slate-200/80 shadow-xs rounded-2xl p-6 sm:p-8">
-                <div className="flex items-center gap-2 text-orange-600 text-xs font-mono font-bold uppercase tracking-wider mb-2">
-                    <Scale className="w-4 h-4" /> Side-by-Side
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-4">The Comparison Matrix</h2>
-                <p className="text-sm text-slate-600 leading-relaxed mb-6">
-                    Every dimension mapped across the three agent types.
-                </p>
-
-                <div className="overflow-x-auto">
-                    <table className="w-full text-xs sm:text-sm border-collapse min-w-[720px]">
-                        <thead>
-                            <tr className="text-left border-b-2 border-slate-200">
-                                <th className="py-3 pr-4 font-extrabold text-slate-900">Dimension</th>
-                                <th className="py-3 pr-4 font-extrabold text-blue-600">🎯 LLM Call</th>
-                                <th className="py-3 pr-4 font-extrabold text-emerald-600">🔀 Agentic Workflow</th>
-                                <th className="py-3 font-extrabold text-rose-600">🤖 Autonomous Agent</th>
-                            </tr>
-                        </thead>
-                        <tbody className="text-slate-600">
-                            {[
-                                ['Who owns control flow', 'Your code (trivially)', 'Your code — steps fixed & ordered', 'The model — steps chosen per-run'],
-                                ['LLM calls per task', '1', 'Multiple, deterministic', 'Many, dynamic'],
-                                ['Decision-making', 'Token-level only', 'Yours — branches, validation, retries', 'Model’s — tools, order, stopping'],
-                                ['Latency', 'Lowest (one round trip)', 'Medium (sequential + parallel steps)', 'Highest (planning overhead)'],
-                                ['Cost per task', 'Lowest', 'Medium', 'Highest'],
-                                ['Consistency / control', 'Low', 'High — same path every time', 'Low-to-medium — path varies'],
-                                ['Flexibility', 'Very low', 'Medium — within written branches', 'High — handles novel situations'],
-                                ['Failure behavior', 'Retry the call', 'Your bounded error-handling logic', 'Self-correction loop (unbounded)'],
-                                ['Best metaphor', 'A calculator', 'An assembly line', 'A contractor with a task list'],
-                            ].map((row, i) => (
-                                <tr key={i} className={i % 2 === 0 ? 'bg-slate-50/60 border-b border-slate-100' : 'border-b border-slate-100'}>
-                                    <td className="py-3 pr-4 font-semibold text-slate-900">{row[0]}</td>
-                                    <td className="py-3 pr-4">{row[1]}</td>
-                                    <td className="py-3 pr-4">{row[2]}</td>
-                                    <td className="py-3">{row[3]}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            {/* ===================== PATTERN 1: LLM CALL ===================== */}
-            <section id="llm-call" className="scroll-mt-24 bg-white border border-slate-200/80 shadow-xs rounded-2xl p-6 sm:p-8">
-                <div className="flex flex-col lg:flex-row items-start gap-8">
-                    <div className="w-full lg:w-5/12">
-                        <div className="flex items-center gap-2 text-blue-600 text-xs font-mono font-bold uppercase tracking-wider mb-2">
-                            <MessageSquare className="w-4 h-4" /> Pattern 01 · 🎯
-                        </div>
-                        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-4">LLM Call</h2>
-                        <p className="text-slate-600 text-sm leading-relaxed mb-5">
-                            The atomic unit of everything below: <strong>one prompt in, one completion out.</strong> Add examples (few-shot) or not (zero-shot), call the API once, and your code handles the result. No tools, no loops, no second call.
-                        </p>
-                        <div className="p-4 rounded-xl bg-blue-50/80 border border-blue-100 text-blue-950 text-xs leading-relaxed mb-6 font-mono">
-                            <strong className="text-blue-700 font-bold block mb-1">FLOW:</strong>
-                            input → [Prompt + examples] → LLM → output → your code handles it
-                        </div>
-                        <div className="text-xs text-slate-600">
-                            <strong className="text-slate-900">Rule of thumb:</strong> if a <code className="text-blue-700 bg-blue-50 px-1 rounded">prompt_once(question) → answer</code> solves it, don’t build an agent.
-                        </div>
-                    </div>
-
-                    <div className="w-full lg:w-7/12 space-y-6">
-                        <div>
-                            <h3 className="flex items-center gap-2 font-bold text-slate-900 mb-3 text-sm">
-                                <ListChecks className="w-4 h-4 text-blue-600" /> What it should be used for
-                            </h3>
-                            <div className="grid sm:grid-cols-2 gap-2.5">
-                                {[
-                                    'Classification / tagging — sentiment, intent, priority',
-                                    'Extraction — pull fields out of text (structured output)',
-                                    'Summarization — condense a doc to N bullets',
-                                    'Translation / rewriting — one text in, one out',
-                                    'Generation — draft, headline, test case, SQL',
-                                    'Quick answers over small self-contained context',
-                                ].map((item) => (
-                                    <div key={item} className="flex items-start gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg p-3">
-                                        <CheckCircle2 className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
-                                        <span>{item}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 className="flex items-center gap-2 font-bold text-slate-900 mb-3 text-sm">
-                                <ShieldCheck className="w-4 h-4 text-blue-600" /> When to use it — ALL must be true
-                            </h3>
-                            <ul className="space-y-2 text-xs text-slate-600">
-                                {[
-                                    'Task is self-contained — no lookups or tool calls needed',
-                                    'Accuracy is good enough on the first shot',
-                                    'Latency is a hard requirement (interactive, < ~1s)',
-                                    'Cost of being wrong is low',
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-2.5">
-                                        <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">{i + 1}</span>
-                                        <span>{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* ===================== PATTERN 2: AGENTIC WORKFLOW ===================== */}
-            <section id="agentic-workflow" className="scroll-mt-24 bg-white border border-slate-200/80 shadow-xs rounded-2xl p-6 sm:p-8">
-                <div className="flex flex-col lg:flex-row items-start gap-8">
-                    <div className="w-full lg:w-5/12">
-                        <div className="flex items-center gap-2 text-emerald-600 text-xs font-mono font-bold uppercase tracking-wider mb-2">
-                            <Workflow className="w-4 h-4" /> Pattern 02 · 🔀
-                        </div>
-                        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-4">Agentic Workflow</h2>
-                        <p className="text-slate-600 text-sm leading-relaxed mb-5">
-                            A <strong>deterministic, code-orchestrated sequence</strong> of LLM calls and tools. Step 1 extract → step 2 validate schema → step 3 query the DB → step 4 draft → step 5 critique → step 6 fix. The model never decides <em>what</em> to do next; it only produces results your code routes.
-                        </p>
-                        <div className="p-4 rounded-xl bg-emerald-50/80 border border-emerald-100 text-emerald-950 text-xs leading-relaxed mb-6 font-mono">
-                            <strong className="text-emerald-700 font-bold block mb-1">FLOW:</strong>
-                            step 1 → check → step 2 → tool call → step 3 → validate → output
-                            <span className="block mt-1 text-emerald-700">└── retry / repair / escalate if a gate fails</span>
-                        </div>
-                        <div className="text-xs text-slate-600">
-                            <strong className="text-slate-900">Covers:</strong> prompt chaining, routing, parallelization, evaluator-optimizer, orchestrator-workers. Includes a <strong>validation gate</strong> between steps so failures stay bounded.
-                        </div>
-                    </div>
-
-                    <div className="w-full lg:w-7/12 space-y-6">
-                        <div>
-                            <h3 className="flex items-center gap-2 font-bold text-slate-900 mb-3 text-sm">
-                                <ListChecks className="w-4 h-4 text-emerald-600" /> What it should be used for
-                            </h3>
-                            <div className="grid sm:grid-cols-2 gap-2.5">
-                                {[
-                                    'RAG pipelines — retrieve → re-rank → ground → answer',
-                                    'Data transformations — extract → validate → map → load',
-                                    'Quality-gated generation — draft → critique → revise',
-                                    'Code assistants — generate → run tests → iterate',
-                                    'Customer support flows — with human approval step',
-                                    'Anything with business rules (claims, compliance, moderation)',
-                                ].map((item) => (
-                                    <div key={item} className="flex items-start gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg p-3">
-                                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                                        <span>{item}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 className="flex items-center gap-2 font-bold text-slate-900 mb-3 text-sm">
-                                <ShieldCheck className="w-4 h-4 text-emerald-600" /> When to use it — consistency & control
-                            </h3>
-                            <ul className="space-y-2 text-xs text-slate-600">
-                                {[
-                                    'Task has known, repeatable steps — enumerable at design time',
-                                    'Outputs must meet constraints (schema, business rules, grounding)',
-                                    'One call isn’t reliable enough — you need a verify pass',
-                                    'You can afford seconds of latency from 2–10 sequential calls',
-                                    'Failures must be bounded — you want to know where it failed',
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-2.5">
-                                        <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">{i + 1}</span>
-                                        <span>{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                            <p className="mt-4 text-xs text-slate-600 bg-emerald-50/70 border border-emerald-100 rounded-xl p-3">
-                                <strong className="text-emerald-800">Rule of thumb:</strong> if you can draw the flowchart on a whiteboard, it’s a workflow — not an autonomous agent.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* ===================== PATTERN 3: AUTONOMOUS AGENT ===================== */}
-            <section id="autonomous-agent" className="scroll-mt-24 bg-white border border-slate-200/80 shadow-xs rounded-2xl p-6 sm:p-8">
-                <div className="flex flex-col lg:flex-row items-start gap-8">
-                    <div className="w-full lg:w-5/12">
-                        <div className="flex items-center gap-2 text-rose-600 text-xs font-mono font-bold uppercase tracking-wider mb-2">
-                            <Bot className="w-4 h-4" /> Pattern 03 · 🤖
-                        </div>
-                        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-4">Autonomous Agent</h2>
-                        <p className="text-slate-600 text-sm leading-relaxed mb-5">
-                            A <strong>model-driven loop</strong>: give the LLM a goal, a toolset, and let it plan and act until done (or it gives up). At each iteration it decides <em>what tool to call, with what arguments, whether to continue, and when to stop.</em>
-                        </p>
-                        <div className="p-4 rounded-xl bg-rose-50/80 border border-rose-100 text-rose-950 text-xs leading-relaxed mb-6 font-mono">
-                            <strong className="text-rose-700 font-bold block mb-1">REACT LOOP:</strong>
-                            goal → plan / next action → tool call → observe → repeat
-                            <span className="block mt-1 text-rose-700">└────── done? (else loop again) ──────┘</span>
-                        </div>
-                        <div className="text-xs text-slate-600">
-                            <strong className="text-slate-900">Archetype:</strong> the <strong>ReAct</strong> loop (Reason → Act → Observe). Also multi-agent hierarchies where a supervisor delegates to specialized subagents.
-                        </div>
-                    </div>
-
-                    <div className="w-full lg:w-7/12 space-y-6">
-                        <div>
-                            <h3 className="flex items-center gap-2 font-bold text-slate-900 mb-3 text-sm">
-                                <ListChecks className="w-4 h-4 text-rose-600" /> What it should be used for
-                            </h3>
-                            <div className="grid sm:grid-cols-2 gap-2.5">
-                                {[
-                                    'Web / API research — "find the cheapest flight and book it"',
-                                    'Software engineering agents — browse, edit, test, fix, repeat',
-                                    'Complex data investigations — "why did revenue drop?"',
-                                    'Operations / general-purpose assistants spanning services',
-                                    'Concierge agents — multi-turn tasks no fixed flow covers',
-                                ].map((item) => (
-                                    <div key={item} className="flex items-start gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg p-3">
-                                        <CheckCircle2 className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                                        <span>{item}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 className="flex items-center gap-2 font-bold text-slate-900 mb-3 text-sm">
-                                <AlertTriangle className="w-4 h-4 text-rose-600" /> When to use it — only when others can’t
-                            </h3>
-                            <ul className="space-y-2 text-xs text-slate-600">
-                                {[
-                                    'Completion path is unknown at design time — can’t write the branches',
-                                    'Flexibility is worth more than consistency',
-                                    'Model has enough safe tools to self-correct (test loops, sandbox)',
-                                    'You can absorb the cost and latency',
-                                    'You can tolerate and govern non-deterministic behavior',
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-2.5">
-                                        <span className="w-5 h-5 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">{i + 1}</span>
-                                        <span>{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                            <p className="mt-4 text-xs text-slate-600 bg-rose-50/70 border border-rose-100 rounded-xl p-3">
-                                <strong className="text-rose-800">Rule of thumb:</strong> reach for an autonomous agent only when “ask once” and “script the steps” are both insufficient. Autonomy is a liability, not a feature, until you have guardrails.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* ===================== DECISION FLOW ===================== */}
-            <section id="decision-flow" className="scroll-mt-24 bg-white border border-slate-200/80 shadow-xs rounded-2xl p-6 sm:p-8">
-                <div className="flex items-center gap-2 text-orange-600 text-xs font-mono font-bold uppercase tracking-wider mb-2">
-                    <Route className="w-4 h-4" /> Decision Flow
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-4">How to Choose</h2>
-
-                <div className="grid md:grid-cols-3 gap-4 mb-8">
-                    <div className="p-4 rounded-xl border border-blue-200 bg-gradient-to-b from-blue-50 to-white">
-                        <div className="flex items-center gap-2 font-bold text-blue-700 mb-2 text-sm">
-                            <MessageSquare className="w-4 h-4" /> Start: can it be solved in ONE call?
-                        </div>
-                        <p className="text-xs text-slate-600 leading-relaxed">
-                            If yes and latency matters → <strong className="text-blue-700">🎯 LLM call</strong> (zero/few-shot + structured output). Done.
-                        </p>
-                    </div>
-                    <div className="p-4 rounded-xl border border-emerald-200 bg-gradient-to-b from-emerald-50 to-white">
-                        <div className="flex items-center gap-2 font-bold text-emerald-700 mb-2 text-sm">
-                            <Workflow className="w-4 h-4" /> Next: can you enumerate the steps?
-                        </div>
-                        <p className="text-xs text-slate-600 leading-relaxed">
-                            If yes and you need consistency → <strong className="text-emerald-700">🔀 Agentic workflow</strong>. Draw the DAG, add gates.
-                        </p>
-                    </div>
-                    <div className="p-4 rounded-xl border border-rose-200 bg-gradient-to-b from-rose-50 to-white">
-                        <div className="flex items-center gap-2 font-bold text-rose-700 mb-2 text-sm">
-                            <Bot className="w-4 h-4" /> Last resort: path unknowable & guardrails exist?
-                        </div>
-                        <p className="text-xs text-slate-600 leading-relaxed">
-                            If yes → <strong className="text-rose-700">🤖 Autonomous agent</strong>. Otherwise shrink scope until a workflow fits.
-                        </p>
-                    </div>
-                </div>
-
-                <div className="overflow-x-auto">
-                    <table className="w-full text-xs sm:text-sm border-collapse min-w-[560px]">
-                        <thead>
-                            <tr className="text-left border-b-2 border-slate-200">
-                                <th className="py-3 pr-4 font-extrabold text-slate-900">Your need</th>
-                                <th className="py-3 font-extrabold text-slate-900">Choose</th>
-                            </tr>
-                        </thead>
-                        <tbody className="text-slate-600">
-                            {[
-                                ['Simple + low latency', '🎯 LLM call — 1-shot or few-shot, structured output'],
-                                ['Consistent + more control', '🔀 Agentic workflow — your code owns the steps'],
-                                ['Flexible + autonomous', '🤖 Autonomous agent — model owns the steps, within guardrails'],
-                            ].map((row, i) => (
-                                <tr key={i} className={i % 2 === 0 ? 'bg-slate-50/60 border-b border-slate-100' : 'border-b border-slate-100'}>
-                                    <td className="py-3 pr-4 font-semibold text-slate-900">{row[0]}</td>
-                                    <td className="py-3">{row[1]}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            {/* ===================== IMPLEMENTATION GUIDE ===================== */}
-            <section id="implementation-guide" className="scroll-mt-24 bg-white border border-slate-200/80 shadow-xs rounded-2xl p-6 sm:p-8">
-                <div className="flex items-center gap-2 text-orange-600 text-xs font-mono font-bold uppercase tracking-wider mb-2">
-                    <Layers className="w-4 h-4" /> Implementation Guide
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-6">Three Playbooks</h2>
-
-                {/* Playbook 1: LLM Call */}
-                <div className="mb-8">
-                    <h3 className="flex items-center gap-2 font-extrabold text-slate-900 text-lg mb-3">
-                        <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><MessageSquare className="w-4 h-4" /></span>
-                        1. 🎯 LLM Call — Simple & Low Latency
-                    </h3>
-                    <ol className="space-y-2 text-xs sm:text-sm text-slate-600 mb-4">
-                        {[
-                            'Start zero-shot with one clear, directive prompt. Measure accuracy.',
-                            'Add 2–5 few-shot examples only if needed — stop when accuracy plateaus.',
-                            'Use structured output (response_format / tool-use / response_schema), not "return JSON" + regex.',
-                            'Route to the smallest capable model and trim context to keep latency low.',
-                            'Move static prompt content first so prompt caching works.',
-                            'Bound the failure: validate schema + rules in code, retry once, fall back to a default.',
-                        ].map((step, i) => (
-                            <li key={i} className="flex items-start gap-2.5">
-                                <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">{i + 1}</span>
-                                <span>{step}</span>
-                            </li>
-                        ))}
-                    </ol>
-                    <p className="text-xs text-slate-600 bg-blue-50/70 border border-blue-100 rounded-xl p-3">
-                        <strong className="text-blue-800">Anti-pattern:</strong> bolting a "loop with an LLM judge" onto a single call. If you need a second call to verify, you’ve graduated to a workflow — do it properly.
-                    </p>
-                </div>
-
-                {/* Playbook 2: Agentic Workflow */}
-                <div className="mb-8">
-                    <h3 className="flex items-center gap-2 font-extrabold text-slate-900 text-lg mb-3">
-                        <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><Workflow className="w-4 h-4" /></span>
-                        2. 🔀 Agentic Workflow — Consistent & Controlled
-                    </h3>
-                    <ol className="space-y-2 text-xs sm:text-sm text-slate-600 mb-4">
-                        {[
-                            'Draw the DAG first. Parallelize independent branches with Promise.all / asyncio.gather — the biggest latency win.',
-                            'Make every step atomic and checkpointable — serialize context before expensive calls.',
-                            'Add validation gates between steps: schema → business rules → embedding grounding → LLM-as-judge only if needed.',
-                            'Classify failures: transient (timeout/5xx) → retry with backoff; semantic (rule violation) → roll back + repair, never retry same context.',
-                            'Route by model tier: frontier for orchestration/planning, lightweight for extraction/RAG, escalate on low confidence.',
-                            'Instrument every node: model_id, tokens, latency, retries, failure_reason. Build p50/p95 views per step.',
-                        ].map((step, i) => (
-                            <li key={i} className="flex items-start gap-2.5">
-                                <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">{i + 1}</span>
-                                <span>{step}</span>
-                            </li>
-                        ))}
-                    </ol>
-                    <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 text-emerald-950 text-xs leading-relaxed font-mono">
-                        <strong className="text-emerald-700 font-bold block mb-1">EVALUATOR-OPTIMIZER ARCHITECTURE:</strong>
-                        generator → validator → pass? → output · else generator revises (max N iterations, then escalate)
-                    </div>
-                </div>
-
-                {/* Playbook 3: Autonomous Agent */}
-                <div>
-                    <h3 className="flex items-center gap-2 font-extrabold text-slate-900 text-lg mb-3">
-                        <span className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><Bot className="w-4 h-4" /></span>
-                        3. 🤖 Autonomous Agent — Flexible & Autonomous
-                    </h3>
-                    <ol className="space-y-2 text-xs sm:text-sm text-slate-600 mb-4">
-                        {[
-                            'Start with ReAct, not multi-agent — one loop: reason → act → observe. Add hierarchies only when scope demands it.',
-                            'Give a tight goal, explicit "done" definition, and a budget: max iterations / max tokens / max time.',
-                            'Restrict the toolset — one tool, one job. Fewer tools = fewer hallucinated calls.',
-                            'Add idempotency keys on any tool with side effects (writes, payments).',
-                            'Return structured errors from tools — never silent empties; the agent needs the failure signal.',
-                            'Add human-in-the-loop checkpoints before irreversible actions: send, pay, delete, deploy.',
-                            'Log the full trajectory (actions + observations), not just the final answer.',
-                            'Sandbox everything until proven reliable.',
-                        ].map((step, i) => (
-                            <li key={i} className="flex items-start gap-2.5">
-                                <span className="w-5 h-5 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">{i + 1}</span>
-                                <span>{step}</span>
-                            </li>
-                        ))}
-                    </ol>
-                    <div className="p-4 rounded-xl bg-rose-50/70 border border-rose-100 text-rose-950 text-xs leading-relaxed">
-                        <strong className="text-rose-700 font-bold block mb-1">GUARDRAIL MINIMUM (non-negotiable):</strong>
-                        Max steps / tokens / wall-clock · idempotency on side effects · human approval on irreversible actions · full trajectory logging.
-                    </div>
-                </div>
-
-                {/* Copy snippet */}
-                <div className="mt-8">
-                    <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-                        <h3 className="flex items-center gap-2 font-bold text-slate-900 text-sm">
-                            <GitBranch className="w-4 h-4 text-orange-600" /> Goal-first agent skeleton (pseudocode)
-                        </h3>
-                        <button
-                            onClick={() => handleCopy(agentSkeleton)}
-                            className="px-3 py-1.5 rounded-lg text-xs font-bold text-orange-600 hover:text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200 transition flex items-center gap-1.5 cursor-pointer"
-                        >
-                            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                            {copied ? 'Copied!' : 'Copy'}
-                        </button>
-                    </div>
-                    <pre className="bg-slate-950 text-slate-200 rounded-xl p-5 overflow-x-auto text-xs leading-relaxed font-mono">
-                        <code>{agentSkeleton}</code>
-                    </pre>
-                </div>
-            </section>
-
-            {/* ===================== LIVE DEMO LAB ===================== */}
-            <section id="live-lab" className="scroll-mt-24 bg-slate-950 border border-slate-800 shadow-xl rounded-2xl p-6 sm:p-8 text-slate-100">
-                <div className="flex items-center justify-between flex-wrap gap-3 mb-2">
-                    <div className="flex items-center gap-2 text-orange-400 text-xs font-mono font-bold uppercase tracking-wider">
-                        <Terminal className="w-4 h-4" /> Live Demo Lab
-                    </div>
-                    <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">pick a task → run the architecture → watch the difference</span>
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-6">See the Trade-off, Don't Read It</h2>
-
-                <div className="grid lg:grid-cols-5 gap-6">
-                    {/* Controls column */}
-                    <div className="lg:col-span-2 space-y-5">
-                        <div>
-                            <label className="block text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">Task</label>
-                            <select
-                                value={simTask}
-                                onChange={(e) => setSimTask(e.target.value as 'ticket' | 'code' | 'research')}
-                                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-orange-500 transition cursor-pointer"
-                            >
-                                <option value="ticket">🎫 Support ticket triage</option>
-                                <option value="code">💻 Code review (1.4× heavier)</option>
-                                <option value="research">🔬 Research report (1.8× heavier)</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label className="block text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">Architecture</label>
-                            <div className="space-y-2">
-                                {(Object.keys(SIM_META) as SimType[]).map((key) => {
-                                    const meta = SIM_META[key];
-                                    const active = simType === key;
-                                    return (
-                                        <button
-                                            key={key}
-                                            onClick={() => {
-                                                setSimType(key);
-                                                resetSim();
-                                            }}
-                                            className={`w-full flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm text-left transition cursor-pointer ${active
-                                                ? `${meta.accentRing} bg-slate-900 ${meta.accentText} font-bold`
-                                                : 'border-slate-800 bg-slate-900/50 text-slate-400 hover:border-slate-600'
-                                                }`}
-                                        >
-                                            <span className="flex items-center gap-2">
-                                                <span className={`w-2 h-2 rounded-full ${active ? meta.dot : 'bg-slate-700'}`} />
-                                                {meta.tag} {meta.label}
-                                            </span>
-                                            <span className={`font-mono text-[10px] ${active ? meta.accentText : 'text-slate-600'}`}>
-                                                {meta.calls} call{meta.calls > 1 ? 's' : ''} · {Math.round(meta.latencyMs / 1000)}s · {meta.costX}×
-                                            </span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
-
-                        <div className="flex gap-3">
-                            <button
-                                onClick={runSim}
-                                disabled={simRunning}
-                                className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm px-4 py-2.5 transition cursor-pointer"
-                            >
-                                {simRunning ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-                                {simRunning ? 'Running…' : 'Run Simulation'}
-                            </button>
-                            <button
-                                onClick={resetSim}
-                                className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 hover:border-slate-500 text-slate-300 text-sm px-4 py-2.5 transition cursor-pointer"
-                            >
-                                <RotateCcw className="w-4 h-4" /> Reset
-                            </button>
-                        </div>
-
-                        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-                            <div className="flex items-center justify-between mb-3">
-                                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Metrics</span>
-                                <span className={`text-[10px] font-mono ${meters.accentText} font-bold`}>{meters.tag} {meters.label}</span>
-                            </div>
-                            <div className="grid grid-cols-3 gap-2 mb-4">
-                                <div className="rounded-lg bg-slate-900 border border-slate-800 p-2.5 text-center">
-                                    <div className="text-lg font-extrabold text-slate-100">{meters.calls}</div>
-                                    <div className="text-[9px] font-mono text-slate-500 uppercase">calls</div>
-                                </div>
-                                <div className="rounded-lg bg-slate-900 border border-slate-800 p-2.5 text-center">
-                                    <div className="text-lg font-extrabold text-slate-100">{(meters.latencyMs / 1000).toFixed(1)}s</div>
-                                    <div className="text-[9px] font-mono text-slate-500 uppercase">latency</div>
-                                </div>
-                                <div className="rounded-lg bg-slate-900 border border-slate-800 p-2.5 text-center">
-                                    <div className="text-lg font-extrabold text-slate-100">{meters.costX}×</div>
-                                    <div className="text-[9px] font-mono text-slate-500 uppercase">cost</div>
-                                </div>
-                            </div>
-                            <div className="space-y-3">
-                                <div>
-                                    <div className="flex justify-between text-[9px] font-mono text-slate-500 mb-1"><span>LATENCY</span><span>{latencyPct}%</span></div>
-                                    <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                                        <div className={`h-full rounded-full bg-gradient-to-r ${meters.bar} transition-all duration-500`} style={{ width: `${latencyPct}%` }} />
-                                    </div>
-                                </div>
-                                <div>
-                                    <div className="flex justify-between text-[9px] font-mono text-slate-500 mb-1"><span>COST</span><span>{Math.min(100, costPct)}%</span></div>
-                                    <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                                        <div className={`h-full rounded-full bg-gradient-to-r ${meters.bar} transition-all duration-500`} style={{ width: `${costPct}%` }} />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Pipeline + console column */}
-                    <div className="lg:col-span-3 space-y-5">
-                        {/* Pipeline visualization */}
-                        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-                            <div className="flex items-center justify-between mb-4">
-                                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Execution pipeline</span>
-                                <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${simStatus === 'Complete'
-                                    ? 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10'
-                                    : simStatus === 'Running…'
-                                        ? 'text-orange-400 border-orange-500/40 bg-orange-500/10 animate-pulse'
-                                        : 'text-slate-500 border-slate-700 bg-slate-800/50'
-                                    }`}>
-                                    {simStatus === 'Running…' ? <LoaderCircle className="w-3 h-3 inline mr-1 animate-spin" /> : null}
-                                    {simStatus}
-                                </span>
-                            </div>
-                            <div className="flex items-stretch gap-2 overflow-x-auto pb-2">
-                                {SIM_META[simType].nodes.map((node, idx) => {
-                                    const Icon = NODE_ICONS[node.icon];
-                                    const isActive = simRunning && simStep === idx;
-                                    const isDone = simStatus === 'Complete' || (simRunning && simStep > idx);
-                                    return (
-                                        <div key={idx} className="flex items-center gap-2 shrink-0">
-                                            <div className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-3 min-w-[86px] transition-all duration-300 ${isActive
-                                                ? `${meters.accentRing} ${meters.bar} bg-slate-800 border-2 scale-105 shadow-lg`
-                                                : isDone
-                                                    ? 'border-emerald-500/40 bg-emerald-500/10'
-                                                    : 'border-slate-800 bg-slate-900'
-                                                }`}>
-                                                {isDone && !isActive ? (
-                                                    <Check className={`w-5 h-5 ${simStatus === 'Complete' ? 'text-emerald-400' : 'text-emerald-500'}`} />
-                                                ) : (
-                                                    <Icon className={`w-5 h-5 ${isActive ? 'text-white animate-pulse' : 'text-slate-500'}`} />
-                                                )}
-                                                <span className={`text-[9px] font-mono text-center leading-tight ${isActive ? 'text-white font-bold' : isDone ? 'text-emerald-400' : 'text-slate-500'}`}>
-                                                    {node.label}
-                                                </span>
-                                                {isActive && <span className="text-[8px] font-mono text-white/80 animate-pulse">● running</span>}
-                                            </div>
-                                            {idx < SIM_META[simType].nodes.length - 1 && (
-                                                <div className="text-slate-700"><ArrowRight className="w-3.5 h-3.5" /></div>
-                                            )}
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                            <div className="mt-3 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                                <div className={`h-full rounded-full bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-400 transition-all duration-300`} style={{ width: `${simProgress}%` }} />
-                            </div>
-                        </div>
-
-                        {/* Console */}
-                        <div className="rounded-xl border border-slate-800 bg-slate-950 overflow-hidden">
-                            <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-800 bg-slate-900/70">
-                                <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                                <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-                                <span className="ml-2 text-[10px] font-mono text-slate-500">agent_sandbox — live execution trace</span>
-                                <span className="ml-auto flex items-center gap-1.5 text-[10px] font-mono text-slate-600">
-                                    <Timer className="w-3 h-3" /> {simRunning ? 'streaming' : simStatus === 'Complete' ? 'finished' : 'idle'}
-                                </span>
-                            </div>
-                            <div ref={simConsoleRef} className="h-44 overflow-y-auto px-4 py-3 font-mono text-xs leading-relaxed space-y-1">
-                                {simLogs.length === 0 ? (
-                                    <span className="text-slate-600">$ press <span className="text-orange-400">Run Simulation</span> to stream an execution trace…</span>
-                                ) : (
-                                    simLogs.map((log, i) => (
-                                        <div key={i} className={log.tone}>
-                                            <span className="text-slate-600 select-none">› </span>{log.text}
-                                        </div>
-                                    ))
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Quiz widget */}
-                <div className="mt-8 rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-                    <div className="flex items-center gap-2 mb-1">
-                        <Lightbulb className="w-4 h-4 text-amber-400" />
-                        <h3 className="font-bold text-slate-100 text-sm">Quick Decision Quiz — which should YOU start with?</h3>
-                    </div>
-                    <p className="text-xs text-slate-500 mb-4">Answer honestly. Three questions, one recommendation. <button onClick={() => setQuiz({ q1: null, q2: null, q3: null })} className="text-orange-400 hover:text-orange-300 underline underline-offset-2 cursor-pointer">Reset quiz</button></p>
-                    <div className="space-y-3">
-                        {QUIZ_QUESTIONS.map((q) => {
-                            return (
-                                <div key={q.key} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-950 border border-slate-800 px-4 py-3">
-                                    <div className="min-w-0">
-                                        <div className="text-sm text-slate-200 font-semibold">{q.text}</div>
-                                        <div className="text-[11px] text-slate-500">{q.hint}</div>
-                                    </div>
-                                    <div className="flex gap-2 shrink-0">
-                                        <button
-                                            onClick={() => answerQuiz(q.key, true)}
-                                            className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${quiz[q.key] === true
-                                                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50'
-                                                : 'border-slate-700 text-slate-400 hover:border-emerald-500/40 hover:text-emerald-400'
-                                                }`}
-                                        >
-                                            ✓ Yes
-                                        </button>
-                                        <button
-                                            onClick={() => answerQuiz(q.key, false)}
-                                            className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${quiz[q.key] === false
-                                                ? 'bg-rose-500/20 text-rose-400 border-rose-500/50'
-                                                : 'border-slate-700 text-slate-400 hover:border-rose-500/40 hover:text-rose-400'
-                                                }`}
-                                        >
-                                            ✗ No
-                                        </button>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                    {quizRecommendation && (
-                        <div className="mt-4 rounded-xl border px-4 py-4 flex flex-wrap items-center justify-between gap-3 bg-slate-950">
-                            <div>
-                                <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-1">Recommendation</div>
-                                <div className="font-extrabold text-slate-100 text-lg">
-                                    {quizRecommendation === 'llm' && '🎯 Start with an LLM Call — keep it one-shot'}
-                                    {quizRecommendation === 'workflow' && '🔀 Start with an Agentic Workflow — encode the steps'}
-                                    {quizRecommendation === 'agent' && '🤖 Start with an Autonomous Agent — but add guardrails'}
-                                    {quizRecommendation === 'shrink' && '✂️ Shrink the scope — it is not LLM-shaped yet'}
-                                </div>
-                            </div>
-                            <div className="text-xs text-slate-500 max-w-xs">
-                                {quizRecommendation === 'llm' && 'One call is enough. Add structure, few-shot examples, and code-side validation. Revisit only when accuracy demands it.'}
-                                {quizRecommendation === 'workflow' && 'Draw the DAG now, gate every step, parallelize the independent branches, and instrument each node.'}
-                                {quizRecommendation === 'agent' && 'ReAct loop + strict budget, idempotent tools, human approval on irreversible actions, full trajectory logging.'}
-                                {quizRecommendation === 'shrink' && 'Break the problem into deterministic pieces first. If it still looks loose, cut scope before adding autonomy.'}
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </section>
-
-            {/* ===================== ESCALATION PATH ===================== */}
-            <section className="bg-white border border-slate-200/80 shadow-xs rounded-2xl p-6 sm:p-8">
-                <div className="flex items-center gap-2 text-orange-600 text-xs font-mono font-bold uppercase tracking-wider mb-2">
-                    <Route className="w-4 h-4" /> Escalation Path
-                </div>
-                <h2 className="text-2xl font-extrabold text-slate-900 mb-4">Think Before You Build</h2>
-
-                <div className="overflow-x-auto">
-                    <table className="w-full text-xs sm:text-sm border-collapse min-w-[640px]">
-                        <thead>
-                            <tr className="text-left border-b-2 border-slate-200">
-                                <th className="py-3 pr-4 font-extrabold text-slate-900">Scenario</th>
-                                <th className="py-3 pr-4 font-extrabold text-slate-900">Start with</th>
-                                <th className="py-3 pr-4 font-extrabold text-slate-900">Escalate to</th>
-                                <th className="py-3 font-extrabold text-slate-900">Why</th>
-                            </tr>
-                        </thead>
-                        <tbody className="text-slate-600">
-                            {[
-                                ['Classify a support ticket', '🎯 LLM call', '🔀 Workflow if follow-up actions needed', 'One call is enough for the label'],
-                                ['Summarize a long doc', '🎯 LLM call (chunked)', '🔀 Map-reduce workflow if beyond context', 'Fixed structure — no autonomy'],
-                                ['Answer questions over a codebase', '🔀 RAG workflow', '🤖 Agent for multi-hop repo exploration', 'Can’t enumerate every query path'],
-                                ['Fix a failing test', '🔀 Workflow (reproduce → diagnose → patch → rerun)', '🤖 Agent if fix needs unknown code exploration', 'Known steps get deterministic control'],
-                                ['"Plan a trip and book it"', 'Pointless as a call', '🤖 Autonomous agent (or workflow + human approval)', 'Search count and ordering unknowable'],
-                            ].map((row, i) => (
-                                <tr key={i} className={i % 2 === 0 ? 'bg-slate-50/60 border-b border-slate-100' : 'border-b border-slate-100'}>
-                                    <td className="py-3 pr-4 font-semibold text-slate-900">{row[0]}</td>
-                                    <td className="py-3 pr-4">{row[1]}</td>
-                                    <td className="py-3 pr-4">{row[2]}</td>
-                                    <td className="py-3">{row[3]}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            {/* ===================== COST / LATENCY REALITY CHECK ===================== */}
-            <section className="bg-white border border-slate-200/80 shadow-xs rounded-2xl p-6 sm:p-8">
-                <div className="flex items-center gap-2 text-orange-600 text-xs font-mono font-bold uppercase tracking-wider mb-2">
-                    <Coins className="w-4 h-4" /> Reality Check
-                </div>
-                <h2 className="text-2xl font-extrabold text-slate-900 mb-4">Cost & Latency</h2>
-
-                <div className="grid sm:grid-cols-3 gap-4 mb-6">
-                    <div className="p-5 rounded-xl bg-blue-50/70 border border-blue-100 text-center">
-                        <MessageSquare className="w-6 h-6 text-blue-600 mx-auto mb-2" />
-                        <div className="text-2xl font-extrabold text-slate-900">1×</div>
-                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Relative cost</div>
-                        <div className="text-xs text-slate-600 font-semibold mb-1">~0.3–2s</div>
-                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">1 call per task</div>
-                    </div>
-                    <div className="p-5 rounded-xl bg-emerald-50/70 border border-emerald-100 text-center">
-                        <Workflow className="w-6 h-6 text-emerald-600 mx-auto mb-2" />
-                        <div className="text-2xl font-extrabold text-slate-900">3–10×</div>
-                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Relative cost</div>
-                        <div className="text-xs text-slate-600 font-semibold mb-1">~1–10s</div>
-                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">2–10 calls per task</div>
-                    </div>
-                    <div className="p-5 rounded-xl bg-rose-50/70 border border-rose-100 text-center">
-                        <Bot className="w-6 h-6 text-rose-600 mx-auto mb-2" />
-                        <div className="text-2xl font-extrabold text-slate-900">10–50×</div>
-                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Relative cost</div>
-                        <div className="text-xs text-slate-600 font-semibold mb-1">~10s – minutes</div>
-                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">5–50+ calls per task</div>
-                    </div>
-                </div>
-
-                <p className="text-sm text-slate-600 bg-slate-50 border border-slate-100 rounded-xl p-4">
-                    <strong className="text-slate-900">The pragmatic rule:</strong>
-                    {" "}every pattern is a many-call pipeline with different trust in the control flow. If a 5-call workflow solves it, a 20-call agent adds risk, not capability. <strong>Autonomy should be earned, not assumed.</strong>
-                </p>
-            </section>
-
-            {/* ===================== FINAL TAKEAWAY ===================== */}
-            <section className="bg-gradient-to-br from-orange-50 via-amber-50 to-emerald-50 border border-slate-200/80 shadow-xs rounded-2xl p-6 sm:p-10">
-                <div className="flex items-center gap-2 text-orange-600 text-xs font-mono font-bold uppercase tracking-wider mb-3">
-                    <Gauge className="w-4 h-4" /> Final Takeaway
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-5 leading-tight">
-                    Prefer the least autonomous option that works
-                </h2>
-                <div className="grid md:grid-cols-2 gap-6">
-                    <ul className="space-y-3 text-sm text-slate-600">
-                        <li className="flex items-start gap-3">
-                            <ArrowRight className="w-4 h-4 text-orange-500 shrink-0 mt-0.5" />
-                            <span><strong className="text-slate-900">Simple + low latency</strong> → 🎯 LLM call. <strong className="text-slate-900">Consistent + controlled</strong> → 🔀 agentic workflow. <strong className="text-slate-900">Flexible + autonomous</strong> (with guardrails) → 🤖 autonomous agent.</span>
-                        </li>
-                        <li className="flex items-start gap-3">
-                            <ArrowRight className="w-4 h-4 text-orange-500 shrink-0 mt-0.5" />
-                            <span><strong className="text-slate-900">Escalate deliberately</strong> — call → workflow → agent. Each step up multiplies cost, latency, and failure surface.</span>
-                        </li>
-                        <li className="flex items-start gap-3">
-                            <ArrowRight className="w-4 h-4 text-orange-500 shrink-0 mt-0.5" />
-                            <span><strong className="text-slate-900">Defer autonomy until you have observability and guardrails</strong> — instrument first, cap iteration budgets, sandbox tools, gate irreversible actions behind a human.</span>
-                        </li>
-                    </ul>
-                    <div className="p-5 rounded-xl bg-white/80 border border-orange-200 shadow-sm">
-                        <div className="text-xs font-mono font-bold text-orange-600 uppercase tracking-wider mb-3">The Load-Bearing Sentence</div>
-                        <p className="text-sm text-slate-700 leading-relaxed italic">
-                            In a workflow, your code leads; in an agent, the model leads —{" "}
-                            <strong>and only the model can go off-script.</strong>
-                        </p>
-                        <p className="mt-4 text-xs text-slate-500 border-t border-slate-200 pt-3">
-                            Master the pattern choice, not the library. The tools will change; the control-vs-autonomy decision will not.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            {/* Footer chip */}
-            <div className="text-center">
-                <p className="text-xs text-slate-400 max-w-2xl mx-auto">
-                    {t.footer.agenticText} — Full reference: <code className="text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">references_doc/agentic_types/README.md</code>
-                </p>
-            </div>
-        </div>
-    );
-};
-
-const agentSkeleton = `# Goal-first autonomous loop (ReAct skeleton)
+const AGENT_SKELETON = `# Goal-first autonomous loop (ReAct skeleton)
 while not done and budget_remaining():
     thought = plan_next_action(goal, observations)
     if thought.is_final():      # done — emit answer
@@ -1151,4 +150,670 @@ while not done and budget_remaining():
     observations.append(result)
     log_trajectory(thought, action, result)`;
 
+export const AgentTypesBlog = ({ onNavigate }: AgentTypesBlogProps) => {
+  const { lang } = useLanguage();
+
+  const [simType, setSimType] = useState<SimType>('workflow');
+  const [simTask, setSimTask] = useState<'ticket' | 'code' | 'research'>('ticket');
+  const [simRunning, setSimRunning] = useState(false);
+  const [simStep, setSimStep] = useState(-1);
+  const [simLogs, setSimLogs] = useState<SimLine[]>([]);
+  const [simProgress, setSimProgress] = useState(0);
+  const [simStatus, setSimStatus] = useState<'Ready' | 'Running…' | 'Complete'>('Ready');
+  const simTimersRef = useRef<number[]>([]);
+  const simConsoleRef = useRef<HTMLDivElement>(null);
+
+  const [quiz, setQuiz] = useState<{ q1: boolean | null; q2: boolean | null; q3: boolean | null }>({
+    q1: null,
+    q2: null,
+    q3: null,
+  });
+  const quizComplete = quiz.q1 !== null && quiz.q2 !== null && quiz.q3 !== null;
+  const quizRecommendation: 'llm' | 'workflow' | 'agent' | 'shrink' | null = (() => {
+    if (!quizComplete) return null;
+    if (quiz.q1) return 'llm';
+    if (quiz.q2) return 'workflow';
+    if (quiz.q3) return 'agent';
+    return 'shrink';
+  })();
+
+  const runSim = () => {
+    simTimersRef.current.forEach(clearTimeout);
+    simTimersRef.current = [];
+    const meta = SIM_META[simType];
+    const taskWeight = simTask === 'ticket' ? 1 : simTask === 'code' ? 1.4 : 1.8;
+
+    setSimRunning(true);
+    setSimStatus('Running…');
+    setSimLogs([]);
+    setSimStep(-1);
+    setSimProgress(4);
+
+    const timers: number[] = [];
+    let delay = 250;
+    meta.script.forEach((line, i) => {
+      const t = window.setTimeout(() => {
+        setSimStep(i);
+        setSimLogs((prev) => [...prev, line]);
+        setSimProgress(Math.min(8 + Math.round(((i + 1) / meta.script.length) * 88), 96));
+      }, delay);
+      timers.push(t);
+      delay += i === 0 ? 500 : 650;
+    });
+
+    const finish = window.setTimeout(() => {
+      setSimProgress(100);
+      setSimStep(meta.nodes.length);
+      setSimStatus('Complete');
+      setSimRunning(false);
+      setSimLogs((prev) => [
+        ...prev,
+        {
+          text: `[done] ${meta.script.length} steps · ${meta.calls} calls · ~${Math.round(meta.latencyMs * taskWeight)}ms · ${Math.round(meta.costX * taskWeight)}× cost`,
+          tone: 'text-[#4ADE80]',
+        },
+      ]);
+    }, delay + 150);
+    timers.push(finish);
+    simTimersRef.current = timers;
+  };
+
+  const resetSim = () => {
+    simTimersRef.current.forEach(clearTimeout);
+    simTimersRef.current = [];
+    setSimRunning(false);
+    setSimStatus('Ready');
+    setSimLogs([]);
+    setSimStep(-1);
+    setSimProgress(0);
+  };
+
+  useEffect(() => {
+    if (simConsoleRef.current) {
+      simConsoleRef.current.scrollTop = simConsoleRef.current.scrollHeight;
+    }
+  }, [simLogs]);
+
+  useEffect(() => {
+    return () => {
+      simTimersRef.current.forEach(clearTimeout);
+    };
+  }, []);
+
+  const meters = SIM_META[simType];
+  const latencyPct = Math.min(100, Math.round((meters.latencyMs / 10000) * 100));
+  const costPct = Math.min(100, Math.round(meters.costX * 4));
+
+  const scrollToAnchor = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const anchors = [
+    { id: 'comparison-matrix', label: 'Comparison & Benchmarks' },
+    { id: 'llm-call', label: '1. LLM Call' },
+    { id: 'agentic-workflow', label: '2. Workflow' },
+    { id: 'autonomous-agent', label: '3. Autonomous Agent' },
+    { id: 'live-lab', label: 'Live Demo Lab' },
+    { id: 'decision-flow', label: 'Decision & SDK Stack' },
+    { id: 'implementation-guide', label: 'Playbooks' },
+  ];
+
+  return (
+    <div>
+      <HubHero
+        layer="orchestration"
+        title={
+          lang === 'vi'
+            ? 'LLM Call vs. Quy trình Agentic vs. Agent Tự Chủ'
+            : 'LLM Call vs. Agentic Workflow vs. Autonomous Agent'
+        }
+        subtitle={
+          lang === 'vi'
+            ? 'Ba mô hình này không phải bậc thang bắt buộc phải leo — chúng là phổ đánh đổi giữa Kiểm soát và Tự chủ. Lựa chọn tối ưu là phương án ít tự chủ nhất nhưng vẫn giải quyết trọn vẹn bài toán.'
+            : 'These three patterns are a spectrum of control vs. autonomy, not a ladder you must climb. Pick the least autonomous option that solves the problem reliably.'
+        }
+        primaryCtaLabel={lang === 'vi' ? 'Chạy Lab So sánh' : 'Launch Live Architecture Lab'}
+        onPrimaryCta={() => scrollToAnchor('live-lab')}
+        secondaryCtaLabel={lang === 'vi' ? 'Xem Bằng chứng Benchmark' : 'Inspect Benchmark Evidence'}
+        onSecondaryCta={() => scrollToAnchor('comparison-matrix')}
+        kpis={[
+          { label: 'Control Axis', value: 'Code vs. Model' },
+          { label: 'Cost Spread', value: '1× → 50×' },
+          { label: 'SWE-bench Verified', value: '500 Real Issues' },
+          { label: 'τ-bench', value: 'Policy + Tool Fidelity' },
+        ]}
+      />
+
+      <AnchorRail items={anchors} onSelect={scrollToAnchor} />
+
+      {/* Who owns control flow */}
+      <SectionCard
+        index="CORE THESIS"
+        title="Who Owns the Control Flow?"
+        subtitle="The load-bearing distinction across all agentic engineering."
+      >
+        <div className="grid md:grid-cols-3 gap-4 mb-5">
+          {[
+            {
+              icon: MessageSquare,
+              title: 'LLM Call',
+              accent: 'text-[#60A5FA]',
+              desc: 'You ask the model to produce something once. Zero tooling. Your code handles everything else.',
+            },
+            {
+              icon: Workflow,
+              title: 'Agentic Workflow',
+              accent: 'text-[#4ADE80]',
+              desc: 'Your code orchestrates deterministic steps and validation gates. The model thinks; code routes.',
+            },
+            {
+              icon: Bot,
+              title: 'Autonomous Agent',
+              accent: 'text-[#C9A84C]',
+              desc: 'The model plans its own trajectory, chooses tools, and decides when to stop inside guardrails.',
+            },
+          ].map((c) => {
+            const Icon = c.icon;
+            return (
+              <div key={c.title} className="nl-sunken p-5">
+                <div className={`flex items-center gap-2 font-medium text-[15px] ${c.accent} mb-2`}>
+                  <Icon className="w-4 h-4" />
+                  <span>{c.title}</span>
+                </div>
+                <p className="text-[13px] font-light text-[#B0ABA0] leading-[1.6]">{c.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+        <div className="nl-sunken p-4 border-l-2 border-l-[#C9A84C] text-[14px] text-[#F2F0EB]">
+          In a workflow, your code leads; in an agent, the model leads —{' '}
+          <span className="text-[#C9A84C]">and only the model can go off-script.</span>
+        </div>
+      </SectionCard>
+
+      {/* Comparison Matrix & Benchmark Evidence */}
+      <SectionCard
+        id="comparison-matrix"
+        index="01 · MATRIX & EMPIRICAL BENCHMARKS"
+        title="Comparison Matrix & Benchmark Evidence"
+        subtitle="Real-world cost, latency, and benchmark findings from SWE-bench Verified and τ-bench."
+      >
+        <div className="nl-sunken overflow-x-auto mb-8">
+          <table className="w-full data-table border-collapse min-w-[720px]">
+            <thead>
+              <tr className="bg-[#161618]">
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#7E7A71]">Dimension</th>
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#60A5FA]">LLM Call</th>
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#4ADE80]">Agentic Workflow</th>
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#C9A84C]">Autonomous Agent</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ['Control flow owner', 'Your code (trivially)', 'Your code — fixed DAG & gates', 'Model — chosen dynamically per run'],
+                ['LLM calls per task', '1', '2–10 deterministic', '5–50+ dynamic'],
+                ['Latency envelope', '0.3s – 2s', '1s – 10s', '10s – minutes'],
+                ['Relative token cost', '1×', '3× – 10×', '10× – 50×'],
+                ['Consistency', 'High on simple tasks', 'High — repeatable path', 'Low–Medium without FSM gates'],
+                ['Failure behavior', 'Retry once / fallback', 'Bounded gate repair', 'Can loop or poison state unless capped'],
+              ].map((row) => (
+                <tr key={row[0]}>
+                  <td className="font-medium text-[#F2F0EB] text-[13px]">{row[0]}</td>
+                  <td className="text-[13px] font-light text-[#B0ABA0]">{row[1]}</td>
+                  <td className="text-[13px] font-light text-[#B0ABA0]">{row[2]}</td>
+                  <td className="text-[13px] font-light text-[#B0ABA0]">{row[3]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Benchmark Evidence Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="nl-sunken p-5 border-t-2 border-t-[#C9A84C]">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] font-mono uppercase tracking-[1px] text-[#C9A84C]">
+                SWE-bench Verified (500 Instances)
+              </span>
+              <span className="nl-status-premium">Software Engineering</span>
+            </div>
+            <p className="text-[13px] font-light text-[#B0ABA0] leading-[1.6]">
+              <em>Qualitative architectural takeaway:</em> On 500 human-validated GitHub Python issues, structured <strong className="text-[#F2F0EB] font-medium">orchestrator-worker + evaluator-optimizer</strong> harnesses (localized search → edit → run pytest → repair) consistently outperform unconstrained open-ended loops on patch reliability and token spend. See live leaderboard for current per-model scores.
+            </p>
+          </div>
+          <div className="nl-sunken p-5 border-t-2 border-t-[#60A5FA]">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] font-mono uppercase tracking-[1px] text-[#60A5FA]">
+                τ-bench (Retail & Airline Domains)
+              </span>
+              <span className="nl-status-active">Tool & Policy Fidelity</span>
+            </div>
+            <p className="text-[13px] font-light text-[#B0ABA0] leading-[1.6]">
+              <em>Qualitative architectural takeaway:</em> Evaluates multi-turn tool-using agents under strict domain policies and DB mutations, highlighting <strong className="text-[#F2F0EB] font-medium">pass^k consistency decay</strong> across repeated trials—showing why deterministic policy gates and confirmation checkpoints remain mandatory.
+            </p>
+          </div>
+        </div>
+      </SectionCard>
+
+      {/* Deep dives for 3 types */}
+      <SectionCard id="llm-call" index="02 · ATOMIC UNIT" title="1. Single LLM Call" badge="1× Cost · <1s">
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <p className="text-[14px] font-light text-[#B0ABA0] leading-[1.6]">
+              One prompt in, one structured completion out. Zero tools, zero loops. Use structured outputs (<code className="font-mono text-[#C9A84C]">response_schema</code>) and put static instructions first so prompt caching hits.
+            </p>
+            <div className="nl-sunken p-4 font-mono text-[12px] text-[#60A5FA]">
+              input → [System Prefix (Cached) + Examples] → LLM → Schema Validation
+            </div>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {[
+              'Sentiment & intent classification',
+              'Structured entity extraction',
+              'Document summarization',
+              'SQL / unit-test drafting',
+            ].map((use) => (
+              <div key={use} className="nl-sunken p-3 flex items-center gap-2 text-[13px] text-[#B0ABA0]">
+                <CheckCircle2 className="w-4 h-4 text-[#60A5FA] shrink-0" />
+                <span>{use}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard id="agentic-workflow" index="03 · DETERMINISTIC DAG" title="2. Agentic Workflow" badge="3×–10× Cost · High Control">
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <p className="text-[14px] font-light text-[#B0ABA0] leading-[1.6]">
+              A code-orchestrated sequence of LLM calls, tools, and deterministic validation gates. If you can draw the flowchart on a whiteboard today, build a workflow—not an autonomous agent.
+            </p>
+            <div className="nl-sunken p-4 font-mono text-[12px] text-[#4ADE80]">
+              extract → schema_gate → query_kb → draft → business_rule_gate → emit
+            </div>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {[
+              'Grounded RAG + re-ranking',
+              'Quality-gated content pipelines',
+              'Test-driven code repair loops',
+              'Human-approved support flows',
+            ].map((use) => (
+              <div key={use} className="nl-sunken p-3 flex items-center gap-2 text-[13px] text-[#B0ABA0]">
+                <CheckCircle2 className="w-4 h-4 text-[#4ADE80] shrink-0" />
+                <span>{use}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard id="autonomous-agent" index="04 · MODEL-DRIVEN LOOP" title="3. Autonomous Agent" badge="10×–50× Cost · Guardrails Required">
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <p className="text-[14px] font-light text-[#B0ABA0] leading-[1.6]">
+              A ReAct loop (<code className="font-mono text-[#C9A84C]">Reason → Act → Observe</code>) where the model selects tools and termination dynamically. Reserve strictly for open-ended paths with hard iteration/dollar budgets, idempotent tools, and HITL gates.
+            </p>
+            <div className="nl-sunken p-4 font-mono text-[12px] text-[#FBBF24]">
+              goal → plan → tool_call(idempotency_key) → observe → budget_check → done?
+            </div>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {[
+              'Multi-hop repo exploration',
+              'Open-ended incident investigation',
+              'Cross-service research synthesis',
+              'Dynamic multi-turn concierge',
+            ].map((use) => (
+              <div key={use} className="nl-sunken p-3 flex items-center gap-2 text-[13px] text-[#B0ABA0]">
+                <AlertTriangle className="w-4 h-4 text-[#FBBF24] shrink-0" />
+                <span>{use}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </SectionCard>
+
+      {/* Live Demo Lab */}
+      <SectionCard
+        id="live-lab"
+        index="05 · LIVE ARCHITECTURE LAB"
+        title="See the Trade-Off Live"
+        subtitle="Select a task and architecture tier to compare execution paths, call counts, latency, and cost."
+        elevated
+      >
+        <div className="grid lg:grid-cols-5 gap-6">
+          <div className="lg:col-span-2 space-y-5">
+            <div>
+              <label className="nl-label block mb-2">Task Workload</label>
+              <select
+                value={simTask}
+                onChange={(e) => setSimTask(e.target.value as 'ticket' | 'code' | 'research')}
+                className="nl-input w-full cursor-pointer"
+              >
+                <option value="ticket">Support ticket triage (1.0×)</option>
+                <option value="code">Code review & patch (1.4×)</option>
+                <option value="research">Research synthesis (1.8×)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="nl-label block mb-2">Architecture</label>
+              <div className="space-y-2">
+                {(Object.keys(SIM_META) as SimType[]).map((key) => {
+                  const meta = SIM_META[key];
+                  const active = simType === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => {
+                        setSimType(key);
+                        resetSim();
+                      }}
+                      className={`w-full flex items-center justify-between gap-3 rounded-[8px] border px-3.5 py-2.5 text-[13px] text-left transition cursor-pointer ${
+                        active
+                          ? 'border-[#C9A84C] bg-[#C9A84C]/10 text-[#F2F0EB] font-medium'
+                          : 'border-[rgba(242,240,235,0.08)] bg-[#060607] text-[#B0ABA0] hover:border-[rgba(242,240,235,0.16)]'
+                      }`}
+                    >
+                      <span>{meta.label}</span>
+                      <span className="font-mono text-[11px] text-[#C9A84C]">
+                        {meta.calls} calls · {meta.costX}×
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button type="button" onClick={runSim} disabled={simRunning} className="nl-btn-primary flex-1 h-10 text-[13px] inline-flex items-center justify-center gap-2">
+                {simRunning ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+                <span>{simRunning ? 'Running…' : 'Run Simulation'}</span>
+              </button>
+              <button type="button" onClick={resetSim} className="nl-btn-ghost h-10 px-4 text-[13px] border border-[rgba(242,240,235,0.12)] inline-flex items-center gap-1.5">
+                <RotateCcw className="w-3.5 h-3.5" /> Reset
+              </button>
+            </div>
+
+            <div className="nl-sunken p-4 space-y-3">
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="bg-[#161618] border border-[rgba(242,240,235,0.08)] rounded-[6px] p-2">
+                  <div className="font-mono text-[16px] font-semibold text-[#F2F0EB]">{meters.calls}</div>
+                  <div className="text-[10px] font-mono text-[#7E7A71]">CALLS</div>
+                </div>
+                <div className="bg-[#161618] border border-[rgba(242,240,235,0.08)] rounded-[6px] p-2">
+                  <div className="font-mono text-[16px] font-semibold text-[#F2F0EB]">{(meters.latencyMs / 1000).toFixed(1)}s</div>
+                  <div className="text-[10px] font-mono text-[#7E7A71]">LATENCY</div>
+                </div>
+                <div className="bg-[#161618] border border-[rgba(242,240,235,0.08)] rounded-[6px] p-2">
+                  <div className="font-mono text-[16px] font-semibold text-[#C9A84C]">{meters.costX}×</div>
+                  <div className="text-[10px] font-mono text-[#7E7A71]">COST</div>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <div>
+                  <div className="flex justify-between text-[10px] font-mono text-[#7E7A71] mb-1">
+                    <span>LATENCY</span><span>{latencyPct}%</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[#161618] overflow-hidden">
+                    <div className="h-full bg-[#60A5FA] transition-all duration-300" style={{ width: `${latencyPct}%` }} />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-[10px] font-mono text-[#7E7A71] mb-1">
+                    <span>COST</span><span>{Math.min(100, costPct)}%</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[#161618] overflow-hidden">
+                    <div className="h-full bg-[#C9A84C] transition-all duration-300" style={{ width: `${Math.min(100, costPct)}%` }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-3 space-y-4">
+            <div className="nl-sunken p-4">
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-[11px] font-mono uppercase tracking-[1px] text-[#7E7A71]">Execution Pipeline</span>
+                <span className={simStatus === 'Complete' ? 'nl-status-active' : simStatus === 'Running…' ? 'nl-status-pending' : 'nl-status-premium'}>
+                  {simStatus}
+                </span>
+              </div>
+              <div className="flex items-stretch gap-2 overflow-x-auto pb-2">
+                {SIM_META[simType].nodes.map((node, idx) => {
+                  const Icon = NODE_ICONS[node.icon];
+                  const isActive = simRunning && simStep === idx;
+                  const isDone = simStatus === 'Complete' || (simRunning && simStep > idx);
+                  return (
+                    <div key={idx} className="flex items-center gap-2 shrink-0">
+                      <div
+                        className={`flex flex-col items-center justify-center gap-1.5 rounded-[8px] border px-3 py-3 min-w-[82px] transition ${
+                          isActive
+                            ? 'border-[#C9A84C] bg-[#C9A84C]/15'
+                            : isDone
+                              ? 'border-[#4ADE80]/50 bg-[#4ADE80]/10'
+                              : 'border-[rgba(242,240,235,0.08)] bg-[#161618]'
+                        }`}
+                      >
+                        {isDone && !isActive ? (
+                          <Check className="w-4 h-4 text-[#4ADE80]" />
+                        ) : (
+                          <Icon className={`w-4 h-4 ${isActive ? 'text-[#C9A84C]' : 'text-[#7E7A71]'}`} />
+                        )}
+                        <span className={`text-[10px] font-mono ${isActive ? 'text-[#F2F0EB]' : isDone ? 'text-[#4ADE80]' : 'text-[#7E7A71]'}`}>
+                          {node.label}
+                        </span>
+                      </div>
+                      {idx < SIM_META[simType].nodes.length - 1 && (
+                        <ArrowRight className="w-3.5 h-3.5 text-[#7E7A71]" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-3 h-1.5 rounded-full bg-[#161618] overflow-hidden">
+                <div className="h-full bg-[#C9A84C] transition-all duration-300" style={{ width: `${simProgress}%` }} />
+              </div>
+            </div>
+
+            <div className="nl-sunken overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-2.5 border-b border-[rgba(242,240,235,0.08)] bg-[#161618]">
+                <span className="text-[11px] font-mono text-[#B0ABA0] flex items-center gap-2">
+                  <Terminal className="w-3.5 h-3.5 text-[#C9A84C]" /> agent_sandbox — trace
+                </span>
+                <span className="text-[11px] font-mono text-[#7E7A71] flex items-center gap-1">
+                  <Timer className="w-3 h-3" /> {simStatus}
+                </span>
+              </div>
+              <div ref={simConsoleRef} className="h-44 overflow-y-auto px-4 py-3 font-mono text-[12px] space-y-1">
+                {simLogs.length === 0 ? (
+                  <span className="text-[#7E7A71]">$ press Run Simulation to stream an execution trace…</span>
+                ) : (
+                  simLogs.map((log, i) => (
+                    <div key={i} className={log.tone}>
+                      {log.text}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Decision Quiz */}
+        <div className="mt-6 nl-sunken p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-2">
+              <Lightbulb className="w-4 h-4 text-[#C9A84C]" />
+              <span className="text-[15px] font-medium text-[#F2F0EB]">
+                Quick Decision Quiz — Where Should You Start?
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setQuiz({ q1: null, q2: null, q3: null })}
+              className="text-[12px] font-mono text-[#C9A84C] hover:underline cursor-pointer"
+            >
+              Reset quiz
+            </button>
+          </div>
+          <div className="space-y-3">
+            {QUIZ_QUESTIONS.map((q) => (
+              <div key={q.key} className="flex flex-wrap items-center justify-between gap-3 bg-[#161618] border border-[rgba(242,240,235,0.08)] rounded-[8px] px-4 py-3">
+                <div>
+                  <div className="text-[13px] font-medium text-[#F2F0EB]">{q.text}</div>
+                  <div className="text-[12px] font-light text-[#7E7A71]">{q.hint}</div>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setQuiz((prev) => ({ ...prev, [q.key]: true }))}
+                    className={`px-3 py-1 rounded-[6px] text-[12px] font-mono border cursor-pointer ${
+                      quiz[q.key] === true
+                        ? 'bg-[#4ADE80]/15 text-[#4ADE80] border-[#4ADE80]/50'
+                        : 'border-[rgba(242,240,235,0.12)] text-[#B0ABA0]'
+                    }`}
+                  >
+                    Yes
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQuiz((prev) => ({ ...prev, [q.key]: false }))}
+                    className={`px-3 py-1 rounded-[6px] text-[12px] font-mono border cursor-pointer ${
+                      quiz[q.key] === false
+                        ? 'bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/50'
+                        : 'border-[rgba(242,240,235,0.12)] text-[#B0ABA0]'
+                    }`}
+                  >
+                    No
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+          {quizRecommendation && (
+            <div className="mt-4 p-4 rounded-[8px] border border-[#C9A84C] bg-[#C9A84C]/10">
+              <div className="text-[11px] font-mono uppercase tracking-[1px] text-[#C9A84C] mb-1">
+                Recommendation
+              </div>
+              <div className="text-[16px] font-medium text-[#F2F0EB]">
+                {quizRecommendation === 'llm' && 'Start with a Single LLM Call — keep it one-shot.'}
+                {quizRecommendation === 'workflow' && 'Start with an Agentic Workflow — encode the DAG & validation gates.'}
+                {quizRecommendation === 'agent' && 'Use an Autonomous Agent — enforce strict budgets, idempotency, and HITL.'}
+                {quizRecommendation === 'shrink' && 'Shrink the problem scope first before introducing autonomy.'}
+              </div>
+            </div>
+          )}
+        </div>
+      </SectionCard>
+
+      {/* Decision Flow & 2026 SDK Matrix */}
+      <SectionCard
+        id="decision-flow"
+        index="06 · PRODUCTION STACK MATRIX (2026)"
+        title={lang === 'vi' ? 'Ma trận Lựa chọn Khung Điều phối (2026)' : 'Orchestration Stack Decision Matrix'}
+        subtitle={
+          lang === 'vi'
+            ? 'So sánh máy trạng thái viết tay, LangGraph, OpenAI Agents SDK và Claude Agent SDK.'
+            : 'Choosing between raw typed state machines, LangGraph, OpenAI Agents SDK, and Claude Agent SDK.'
+        }
+      >
+        <div className="nl-sunken overflow-x-auto">
+          <table className="w-full data-table border-collapse min-w-[760px]">
+            <thead>
+              <tr className="bg-[#161618]">
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#C9A84C]">Framework / Stack</th>
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#7E7A71]">Best Fit</th>
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#7E7A71]">Control Granularity</th>
+                <th className="text-[11px] font-mono uppercase tracking-[1px] text-[#7E7A71]">Observability & HITL</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ['Raw Typed Code + Pydantic', 'LLM Calls & Linear Workflows', 'Total — zero framework magic', 'Direct OpenTelemetry spans; minimal latency overhead'],
+                ['LangGraph', 'Stateful Cycles & Multi-Step DAGs', 'Explicit state graph & checkpointing', 'Native time-travel checkpoints + LangSmith / OTel tracing'],
+                ['OpenAI Agents SDK', 'Lightweight Handoffs & Guardrails', 'Minimalist Python primitives + handoffs', 'Built-in input/output guardrails and trace hooks'],
+                ['Claude Agent SDK', 'Coding, File & Shell Tool Loops', 'Sandboxed tool loop + sub-agent isolation', 'Structured transcript logs + permission approval hooks'],
+              ].map((row) => (
+                <tr key={row[0]}>
+                  <td className="font-medium text-[#F2F0EB] text-[13px]">{row[0]}</td>
+                  <td className="font-mono text-[12px] text-[#C9A84C]">{row[1]}</td>
+                  <td className="text-[13px] font-light text-[#B0ABA0]">{row[2]}</td>
+                  <td className="text-[13px] font-light text-[#B0ABA0]">{row[3]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </SectionCard>
+
+      {/* Implementation Guide */}
+      <SectionCard
+        id="implementation-guide"
+        index="07 · GUARDRAIL SKELETON"
+        title="Three Production Playbooks & Skeleton"
+        subtitle="Non-negotiable minimums before shipping any autonomous loop."
+      >
+        <div className="grid sm:grid-cols-3 gap-4 mb-6">
+          {[
+            {
+              icon: MessageSquare,
+              title: '1. LLM Call',
+              rule: 'Start zero-shot, enforce structured schema, put static instructions first for prompt cache hits.',
+            },
+            {
+              icon: Workflow,
+              title: '2. Agentic Workflow',
+              rule: 'Parallelize independent DAG branches, add schema/rule gates, classify transient vs. semantic faults.',
+            },
+            {
+              icon: Bot,
+              title: '3. Autonomous Agent',
+              rule: 'Cap max steps/dollars, require idempotency keys, gate irreversible side effects behind humans.',
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="nl-sunken p-4">
+                <div className="flex items-center gap-2 text-[#C9A84C] text-[14px] font-medium mb-2">
+                  <Icon className="w-4 h-4" />
+                  <span>{item.title}</span>
+                </div>
+                <p className="text-[13px] font-light text-[#B0ABA0] leading-[1.6]">{item.rule}</p>
+              </div>
+            );
+          })}
+        </div>
+
+        <CodePanel label="REACT GUARDRAIL SKELETON" code={AGENT_SKELETON} />
+      </SectionCard>
+
+      <SourcesFooter
+        asOf="2026"
+        sources={[
+          {
+            label: 'Anthropic — Building Effective Agents',
+            detail: 'Distinction between composable workflows and open-ended autonomous agents.',
+            url: 'https://www.anthropic.com/engineering/building-effective-agents',
+          },
+          {
+            label: 'SWE-bench Verified Leaderboard',
+            detail: '500 human-validated real-world Python software engineering tasks.',
+            url: 'https://www.swebench.com/',
+          },
+          {
+            label: 'τ-bench (Sierra Research)',
+            detail: 'Multi-turn tool-use & policy-adherence benchmark measuring pass^k consistency.',
+            url: 'https://github.com/sierra-research/tau-bench',
+          },
+        ]}
+      />
+
+      <HubBridge currentHub="agentic" onNavigate={onNavigate} />
+    </div>
+  );
+};
 export default AgentTypesBlog;

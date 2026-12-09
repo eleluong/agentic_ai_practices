@@ -74,11 +74,11 @@ export const DisaggregationFlow = () => {
     ];
 
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="rounded-2xl border border-[rgba(242,240,235,0.08)] bg-[#161618] p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                 <div>
-                    <h3 className="text-sm font-bold text-slate-900">Latency Smoothing Under Mixed Load</h3>
-                    <p className="text-[11px] text-slate-500 font-mono">P = prefill spike · c = chunk · D = decode step</p>
+                    <h3 className="text-sm font-bold text-[#F2F0EB]">Latency Smoothing Under Mixed Load</h3>
+                    <p className="text-[11px] text-[#7E7A71] font-mono">P = prefill spike · c = chunk · D = decode step</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     {modes.map((m) => {
@@ -90,8 +90,8 @@ export const DisaggregationFlow = () => {
                                 onClick={() => setMode(m.id)}
                                 aria-pressed={active}
                                 className={`px-3 py-1.5 rounded-lg border text-[11px] font-semibold transition flex items-center gap-1.5 cursor-pointer ${active
-                                    ? 'bg-emerald-600 border-emerald-600 text-white'
-                                    : 'bg-white border-slate-200 text-slate-600 hover:border-emerald-300'
+                                    ? 'bg-[#C9A84C] border-[#C9A84C] text-[#0C0C0E]'
+                                    : 'bg-[#161618] border-[rgba(242,240,235,0.08)] text-[#B0ABA0] hover:border-[#C9A84C]/50'
                                     }`}
                             >
                                 <Icon size={13} />
@@ -102,7 +102,7 @@ export const DisaggregationFlow = () => {
                 </div>
             </div>
 
-            <div className="flex items-end justify-between gap-2 h-40 px-2 bg-slate-50 border border-slate-100 rounded-xl">
+            <div className="flex items-end justify-between gap-2 h-40 px-2 bg-[#060607] border border-[rgba(242,240,235,0.08)] rounded-xl">
                 {bars.map((b, i) => (
                     <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
                         <div
@@ -112,12 +112,12 @@ export const DisaggregationFlow = () => {
                             aria-label={`${b.label} · ${b.height}%`}
                             title={`${b.label} · ${b.height}%`}
                         />
-                        <span className="text-[9px] font-mono text-slate-400 mt-1">{b.label}</span>
+                        <span className="text-[9px] font-mono text-[#7E7A71] mt-1">{b.label}</span>
                     </div>
                 ))}
             </div>
 
-            <p className="mt-3 text-[11px] text-slate-500 leading-relaxed">
+            <p className="mt-3 text-[11px] text-[#7E7A71] leading-relaxed">
                 {mode === 'colocated' &&
                     'A large incoming prefill stalls every ongoing decode on the shared GPU, producing severe token jitter and p99 latency spikes.'}
                 {mode === 'chunked' &&

@@ -13,17 +13,17 @@ import { useId } from 'react';
  *   - nvfp4      → two-level block scaling (FP32 outer / E4M3 inner)
  */
 
-const GRID = '#e2e8f0';
-const AXIS = '#64748b';
-const INK = '#0f172a';
-const TEXT2 = '#334155';
-const TEXT3 = '#475569';
-const TRACK = '#f1f5f9';
-const NEUTRAL = '#cbd5e1';
-const BLUE = '#3b82f6';
-const EMERALD = '#10b981';
-const CYAN = '#06b6d4';
-const ROSE = '#f43f5e';
+const GRID = 'rgba(242, 240, 235, 0.10)';
+const AXIS = '#7E7A71';
+const INK = '#F2F0EB';
+const TEXT2 = '#B0ABA0';
+const TEXT3 = '#B0ABA0';
+const TRACK = '#060607';
+const NEUTRAL = 'rgba(242, 240, 235, 0.22)';
+const BLUE = '#60A5FA';
+const EMERALD = '#4ADE80';
+const CYAN = '#C9A84C';
+const ROSE = '#EF4444';
 
 const MONO = 'JetBrains Mono, monospace';
 
@@ -87,11 +87,11 @@ const OutlierSplitVisual = () => {
             <rect x={24} y={250} width={70} height={40} rx={8} fill={TRACK} stroke={GRID} />
             <text x={59} y={274} textAnchor="middle" fontSize={11} fill={INK} fontFamily={MONO}>X</text>
 
-            <rect x={200} y={226} width={172} height={42} rx={8} fill="#fff1f2" stroke={ROSE} />
+            <rect x={200} y={226} width={172} height={42} rx={8} fill="rgba(239,68,68,0.12)" stroke={ROSE} />
             <text x={286} y={244} textAnchor="middle" fontSize={11} fontWeight={700} fill={INK}>FP16 GEMM</text>
             <text x={286} y={258} textAnchor="middle" fontSize={9} fill={AXIS}>0.1% outlier channels</text>
 
-            <rect x={200} y={276} width={172} height={42} rx={8} fill="#eff6ff" stroke={BLUE} />
+            <rect x={200} y={276} width={172} height={42} rx={8} fill="rgba(96,165,250,0.12)" stroke={BLUE} />
             <text x={286} y={294} textAnchor="middle" fontSize={11} fontWeight={700} fill={INK}>INT8 GEMM</text>
             <text x={286} y={308} textAnchor="middle" fontSize={9} fill={AXIS}>99.9% normal channels</text>
 
@@ -143,7 +143,7 @@ const Nf4Visual = () => {
             <rect x={20} y={224} width={50} height={92} rx={8} fill={TRACK} stroke={GRID} />
             <text x={45} y={275} textAnchor="middle" fontSize={11} fill={INK} fontFamily={MONO}>X</text>
 
-            <rect x={108} y={224} width={156} height={38} rx={8} fill="#eff6ff" stroke={BLUE} />
+            <rect x={108} y={224} width={156} height={38} rx={8} fill="rgba(96,165,250,0.12)" stroke={BLUE} />
             <text x={186} y={241} textAnchor="middle" fontSize={10} fontWeight={700} fill={INK}>Dequant NF4 → FP16</text>
             <text x={186} y={254} textAnchor="middle" fontSize={8.5} fill={AXIS}>frozen base weights</text>
 
@@ -151,10 +151,10 @@ const Nf4Visual = () => {
             <text x={349} y={241} textAnchor="middle" fontSize={10} fontWeight={700} fill={INK}>Frozen Base Linear</text>
             <text x={349} y={254} textAnchor="middle" fontSize={8.5} fill={AXIS}>NF4 + double-quant</text>
 
-            <rect x={108} y={278} width={156} height={38} rx={8} fill="#ecfeff" stroke={CYAN} />
+            <rect x={108} y={278} width={156} height={38} rx={8} fill="rgba(201,168,76,0.12)" stroke={CYAN} />
             <text x={186} y={301} textAnchor="middle" fontSize={10} fontWeight={700} fill={INK}>LoRA A · FP16 train</text>
 
-            <rect x={276} y={278} width={146} height={38} rx={8} fill="#ecfeff" stroke={CYAN} />
+            <rect x={276} y={278} width={146} height={38} rx={8} fill="rgba(201,168,76,0.12)" stroke={CYAN} />
             <text x={349} y={301} textAnchor="middle" fontSize={10} fontWeight={700} fill={INK}>LoRA B · FP16 train</text>
 
             <rect x={438} y={250} width={70} height={44} rx={8} fill={TRACK} stroke={GRID} />
@@ -205,7 +205,7 @@ const GptqErrorVisual = () => {
                             width={CW}
                             height={CH}
                             rx={6}
-                            fill={first ? '#fff1f2' : TRACK}
+                            fill={first ? 'rgba(239,68,68,0.14)' : TRACK}
                             stroke={first ? ROSE : GRID}
                         />
                         <text x={cellX(i) + CW / 2} y={CY + CH / 2 + 4} textAnchor="middle" fontSize={10} fill={first ? ROSE : AXIS} fontFamily={MONO}>
@@ -229,7 +229,7 @@ const GptqErrorVisual = () => {
             <text x={90} y={229} textAnchor="middle" fontSize={9} fill={TEXT2} fontFamily={MONO}>fixed column order</text>
             <rect x={176} y={212} width={168} height={26} rx={6} fill={TRACK} stroke={GRID} />
             <text x={260} y={229} textAnchor="middle" fontSize={9} fill={TEXT2} fontFamily={MONO}>lazy batch updates (128 cols)</text>
-            <rect x={356} y={212} width={152} height={26} rx={6} fill="#fff1f2" stroke={ROSE} />
+            <rect x={356} y={212} width={152} height={26} rx={6} fill="rgba(239,68,68,0.14)" stroke={ROSE} />
             <text x={432} y={229} textAnchor="middle" fontSize={9} fill={ROSE} fontFamily={MONO}>175B under 4h on 1×A100</text>
         </svg>
     );
@@ -384,20 +384,20 @@ const Fp8DynamicVisual = () => {
 
             {/* bit layouts */}
             <text x={24} y={42} fontSize={9.5} fontWeight={700} fill={TEXT2}>E4M3 · precision-first</text>
-            <rect x={24} y={50} width={18} height={20} rx={3} fill="#eff6ff" stroke={BLUE} />
+            <rect x={24} y={50} width={18} height={20} rx={3} fill="rgba(96,165,250,0.12)" stroke={BLUE} />
             <text x={33} y={64} textAnchor="middle" fontSize={8} fill={AXIS} fontFamily={MONO}>S</text>
-            <rect x={44} y={50} width={52} height={20} rx={3} fill="#dbeafe" stroke={BLUE} />
+            <rect x={44} y={50} width={52} height={20} rx={3} fill="rgba(96,165,250,0.22)" stroke={BLUE} />
             <text x={70} y={64} textAnchor="middle" fontSize={8} fill={TEXT2} fontFamily={MONO}>E × 4</text>
-            <rect x={98} y={50} width={34} height={20} rx={3} fill="#eff6ff" stroke={BLUE} />
+            <rect x={98} y={50} width={34} height={20} rx={3} fill="rgba(96,165,250,0.12)" stroke={BLUE} />
             <text x={115} y={64} textAnchor="middle" fontSize={8} fill={TEXT2} fontFamily={MONO}>M × 3</text>
             <text x={24} y={84} fontSize={8.5} fill={AXIS} fontFamily={MONO}>±448 · weights, activations, KV cache</text>
 
             <text x={270} y={42} fontSize={9.5} fontWeight={700} fill={TEXT2}>E5M2 · range-first</text>
-            <rect x={270} y={50} width={18} height={20} rx={3} fill="#ecfeff" stroke={CYAN} />
+            <rect x={270} y={50} width={18} height={20} rx={3} fill="rgba(201,168,76,0.12)" stroke={CYAN} />
             <text x={279} y={64} textAnchor="middle" fontSize={8} fill={AXIS} fontFamily={MONO}>S</text>
-            <rect x={290} y={50} width={60} height={20} rx={3} fill="#cffafe" stroke={CYAN} />
+            <rect x={290} y={50} width={60} height={20} rx={3} fill="rgba(201,168,76,0.22)" stroke={CYAN} />
             <text x={320} y={64} textAnchor="middle" fontSize={8} fill={TEXT2} fontFamily={MONO}>E × 5</text>
-            <rect x={352} y={50} width={28} height={20} rx={3} fill="#ecfeff" stroke={CYAN} />
+            <rect x={352} y={50} width={28} height={20} rx={3} fill="rgba(201,168,76,0.12)" stroke={CYAN} />
             <text x={366} y={64} textAnchor="middle" fontSize={8} fill={TEXT2} fontFamily={MONO}>M × 2</text>
             <text x={270} y={84} fontSize={8.5} fill={AXIS} fontFamily={MONO}>±57,344 · training gradients</text>
 
@@ -437,7 +437,7 @@ const Nvfp4DualScaleVisual = () => {
             <text x={16} y={20} fontSize={11} fontWeight={700} fill={INK}>NVFP4: a scale inside a scale</text>
 
             {/* outer scale */}
-            <rect x={X0} y={34} width={452} height={30} rx={8} fill="#ecfdf5" stroke={EMERALD} />
+            <rect x={X0} y={34} width={452} height={30} rx={8} fill="rgba(74,222,128,0.12)" stroke={EMERALD} />
             <text x={266} y={53} textAnchor="middle" fontSize={9.5} fill={INK} fontFamily={MONO}>
                 OUTER · FP32 · one per tensor — prevents global saturation
             </text>
@@ -447,7 +447,7 @@ const Nvfp4DualScaleVisual = () => {
             {Array.from({ length: ROWS }, (_, r) =>
                 Array.from({ length: COLS }, (_, c) => (
                     <g key={`${r}-${c}`}>
-                        <rect x={blockX(c)} y={blockY(r)} width={BW} height={BH} rx={8} fill="#f8fafc" stroke="#a7f3d0" />
+                        <rect x={blockX(c)} y={blockY(r)} width={BW} height={BH} rx={8} fill="#060607" stroke="rgba(74,222,128,0.35)" />
                         <text x={blockX(c) + 9} y={blockY(r) + 16} fontSize={8} fill={CYAN} fontFamily={MONO}>E4M3 ×16</text>
                         {dots.map((d) => (
                             <circle
@@ -490,7 +490,7 @@ export const AlgorithmVisual = ({ id }: { id: string }) => {
     const V = VISUALS[id];
     if (!V) return null;
     return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+        <div className="nl-sunken p-3">
             <V />
         </div>
     );

@@ -46,6 +46,112 @@ export interface ChecklistPhase {
   items: ChecklistItem[];
 }
 
+export interface RegulatoryStandard {
+  id: string;
+  name: string;
+  jurisdiction: string;
+  effectiveTimeline: string;
+  triggerThreshold: string;
+  mandatoryControls: string;
+  evidentiaryArtifact: string;
+}
+
+export const regulatoryStandards: RegulatoryStandard[] = [
+  {
+    id: 'eu-ai-act',
+    name: 'EU AI Act (GPAI Systemic Risk)',
+    jurisdiction: 'European Union (EU AI Office)',
+    effectiveTimeline: 'GPAI rules live Aug 2, 2025 · Full enforcement Aug 2026',
+    triggerThreshold: '> 10^25 FLOPs cumulative training compute (or Commission systemic-risk designation)',
+    mandatoryControls: 'Adversarial red-teaming, serious incident reporting, frontier cybersecurity, copyright & training summary transparency',
+    evidentiaryArtifact: 'EU AI Office Technical Documentation + Model Evaluation & Mitigation Dossier',
+  },
+  {
+    id: 'nist-ai-600',
+    name: 'NIST AI RMF 1.0 + GenAI Profile (AI 600-1)',
+    jurisdiction: 'United States / Global Voluntary Standard',
+    effectiveTimeline: 'Published 2023 / GenAI Profile AI 600-1 (2024–2026)',
+    triggerThreshold: 'Risk-based across Govern, Map, Measure, and Manage lifecycle functions',
+    mandatoryControls: 'Pre-deployment capability evals, confabulation/CBRN mitigations, provenance tracking, incident playbooks',
+    evidentiaryArtifact: 'RMF Risk Register + Measure/Manage Evaluation Benchmarks',
+  },
+  {
+    id: 'iso-42001',
+    name: 'ISO/IEC 42001 (AIMS)',
+    jurisdiction: 'International Accredited Certification',
+    effectiveTimeline: 'Active certification standard (2024–2026)',
+    triggerThreshold: 'Enterprise AI Management System scope across development & deployment',
+    mandatoryControls: 'AI policy governance, impact assessments, third-party supplier controls, continuous drift monitoring',
+    evidentiaryArtifact: 'Audited Statement of Applicability & External Surveillance Audit Certificate',
+  },
+  {
+    id: 'vn-ai-law',
+    name: 'Vietnam Law on Artificial Intelligence (No. 134/2025/QH15)',
+    jurisdiction: 'Vietnam (Ministry of Science & Technology)',
+    effectiveTimeline: 'Effective Mar 1, 2026 · Decree 142/2026/ND-CP (existing systems grace to 2027)',
+    triggerThreshold: '4-tier risk classification (Unacceptable/Prohibited, High, Medium, Low)',
+    mandatoryControls: 'High-risk conformity assessments, National Single-Window AI Portal registration, mandatory synthetic-media watermarking & chatbot AI disclosure',
+    evidentiaryArtifact: 'Conformity Assessment Dossier + Watermark / AI Disclosure Compliance Record',
+  },
+  {
+    id: 'frontier-evals',
+    name: 'Frontier Lab Safety Frameworks (RSP v3.x / Prep v2 / FSF v3.1)',
+    jurisdiction: 'Anthropic · OpenAI · Google DeepMind',
+    effectiveTimeline: 'Living frameworks as of 2026 (RSP v3.x, Prep v2 Apr 2025, FSF v3.0/v3.1)',
+    triggerThreshold: 'ASL-3 / High-Critical Tracked Categories / Critical & Tracked Capability Levels (CCLs / TCLs)',
+    mandatoryControls: 'Pre-deployment safeguards gates, weight security, Safeguards/Risk Reports, external AISI / METR / Apollo Research audits',
+    evidentiaryArtifact: 'Public System Cards + Frontier Risk & Safeguards Reports',
+  },
+];
+
+export const regulatoryStandardsVi: RegulatoryStandard[] = [
+  {
+    id: 'eu-ai-act',
+    name: 'Đạo luật AI EU (GPAI Rủi ro Hệ thống)',
+    jurisdiction: 'Liên minh Châu Âu (EU AI Office)',
+    effectiveTimeline: 'Quy tắc GPAI hiệu lực 2/8/2025 · Thực thi toàn diện 8/2026',
+    triggerThreshold: '> 10^25 FLOPs tổng năng lực tính toán huấn luyện (hoặc chỉ định rủi ro hệ thống)',
+    mandatoryControls: 'Red-teaming đối kháng, báo cáo sự cố nghiêm trọng, bảo mật mô hình biên, minh bạch dữ liệu huấn luyện',
+    evidentiaryArtifact: 'Hồ sơ Kỹ thuật EU AI Office + Báo cáo Đánh giá & Giảm thiểu Rủi ro',
+  },
+  {
+    id: 'nist-ai-600',
+    name: 'NIST AI RMF 1.0 + GenAI Profile (AI 600-1)',
+    jurisdiction: 'Hoa Kỳ / Tiêu chuẩn Tự nguyện Toàn cầu',
+    effectiveTimeline: 'Ban hành 2023 / Hồ sơ GenAI AI 600-1 (2024–2026)',
+    triggerThreshold: 'Phân tầng rủi ro theo 4 trụ cột Govern, Map, Measure, Manage',
+    mandatoryControls: 'Đánh giá năng lực trước phát hành, giảm thiểu ảo giác/CBRN, truy xuất nguồn gốc, quy trình ứng phó sự cố',
+    evidentiaryArtifact: 'Sổ đăng ký Rủi ro RMF + Bộ benchmark Đo lường & Kiểm soát',
+  },
+  {
+    id: 'iso-42001',
+    name: 'ISO/IEC 42001 (Hệ thống Quản trị AI)',
+    jurisdiction: 'Chứng nhận Quốc tế',
+    effectiveTimeline: 'Tiêu chuẩn chứng nhận chính thức (2024–2026)',
+    triggerThreshold: 'Phạm vi Hệ thống Quản trị AI (AIMS) toàn doanh nghiệp',
+    mandatoryControls: 'Chính sách quản trị AI, đánh giá tác động, kiểm soát nhà cung cấp, giám sát trôi dạt mô hình',
+    evidentiaryArtifact: 'Tuyên bố Áp dụng (SoA) & Chứng chỉ Kiểm toán Độc lập',
+  },
+  {
+    id: 'vn-ai-law',
+    name: 'Luật Trí tuệ Nhân tạo Việt Nam (Số 134/2025/QH15)',
+    jurisdiction: 'Việt Nam (Bộ Khoa học & Công nghệ)',
+    effectiveTimeline: 'Hiệu lực 1/3/2026 · Nghị định 142/2026/ND-CP (lộ trình hệ thống cũ tới 2027)',
+    triggerThreshold: 'Phân loại 4 mức rủi ro (Cấm, Rủi ro Cao, Trung bình, Thấp)',
+    mandatoryControls: 'Đánh giá sự phù hợp bắt buộc (Rủi ro cao), đăng ký Cổng AI Một cửa Quốc gia, đóng dấu watermark nội dung tổng hợp & công bố chatbot AI',
+    evidentiaryArtifact: 'Hồ sơ Đánh giá Sự phù hợp + Bằng chứng Watermark & Minh bạch AI',
+  },
+  {
+    id: 'frontier-evals',
+    name: 'Khung An toàn Lab Tiên phong (RSP v3.x / Prep v2 / FSF v3.1)',
+    jurisdiction: 'Anthropic · OpenAI · Google DeepMind',
+    effectiveTimeline: 'Cập nhật tính đến 2026 (RSP v3.x, Prep v2 4/2025, FSF v3.0/v3.1)',
+    triggerThreshold: 'ASL-3 / Nhóm theo dõi High–Critical / Ngưỡng CCL & TCL',
+    mandatoryControls: 'Chốt rào cản trước phát hành, bảo mật trọng số, Báo cáo Rủi ro & Rào cản, kiểm định bên thứ ba (AISI / METR / Apollo)',
+    evidentiaryArtifact: 'System Cards công khai + Báo cáo Rủi ro & Biện pháp An toàn',
+  },
+];
+
 export const themes: Theme[] = [
   {
     id: 1,
@@ -74,16 +180,16 @@ export const themes: Theme[] = [
     icon: "AlertTriangle",
     meta: "Tiered thresholds that trigger automatic, non-negotiable safety restrictions when capabilities spike.",
     google: {
-      title: "Dual Review Process",
-      text: "Deploys custom verification levels for sophisticated enterprise and core system contracts. Operational safeguards deepen based on technical novelty and negative blast-radius capability."
+      title: "Frontier Safety Framework (FSF v3.0 / v3.1)",
+      text: "Defines Critical Capability Levels (CCLs) and lower Tracked Capability Levels (TCLs) across CBRN, cyber, harmful manipulation, and ML R&D / misalignment, backed by external evals (AISI, METR, Apollo)."
     },
     anthropic: {
-      title: "Responsible Scaling Policy (RSP)",
-      text: "Categorizes risks into explicit scaling tiers (ASLs). If models exceed capabilities linked to cyber-warfare or biological hazards, mandatory containment levels activate instantly."
+      title: "Responsible Scaling Policy (RSP v3.x)",
+      text: "Uses escalating AI Safety Levels (ASL-1 to ASL-4) paired with Frontier Safety Roadmaps and formal Risk Reports. Crossing ASL-3 triggers mandatory weight security and deployment safeguards."
     },
     openai: {
-      title: "Preparedness Framework",
-      text: "Tracks four critical pathways: CBRN, cyber attacks, persuasion tactics, and autonomous replication. Reaching a 'High' or 'Critical' score triggers a complete deployment halt."
+      title: "Preparedness Framework v2 (Apr 2025)",
+      text: "Separates Tracked Categories (Biological & Chemical, Cybersecurity, AI Self-Improvement) from Research Categories (Long-range Autonomy, Sandbagging, Autonomous Replication & Adaptation, Undermining Safeguards, Nuclear), governed by SAG."
     },
     elaboration: "This shared theme signals a profound shift from reactive governance (fixing problems after launch) to predictive governance (preparing for risks that do not exist yet). It acknowledges that AI capabilities are discontinuous; governance must spike exponentially when capabilities do."
   },
@@ -185,9 +291,9 @@ export const scenarios: Record<string, Scenario> = {
       detail: "RSP rules trigger instantly due to self-replication triggers. Model deployment is restricted to offline, high-security sandboxes. The LTBT is formally alerted for independent safety validation."
     },
     openai: {
-      action: "Preparedness Threshold Freeze",
-      status: "DEPLOYMENT FREEZING PIPELINE",
-      detail: "The 'Autonomous Replication' index passes 'High' severity thresholds. OpenAI is contractually obligated to pause further development loops and implement mitigation protocols defined by the safety board."
+      action: "Preparedness v2 Research Escalation",
+      status: "SAG REVIEW & SAFEGUARDS REPORT",
+      detail: "Under Preparedness Framework v2, Autonomous Replication & Adaptation is a Research Category monitored for promotion to Tracked status. Crossing High/Critical risk triggers Safety Advisory Group (SAG) review, deployment holds, and mandatory Safeguards Reports."
     }
   },
   persuasion: {
@@ -392,16 +498,16 @@ export const themesVi: Theme[] = [
     icon: "AlertTriangle",
     meta: "Các ngưỡng phân tầng kích hoạt kiểm soát an toàn tự động, không thể thương lượng khi năng lực mô hình tăng vọt.",
     google: {
-      title: "Quy trình Đánh giá Kép",
-      text: "Triển khai các cấp độ xác thực tùy chỉnh cho các hợp đồng doanh nghiệp tinh vi và hệ thống cốt lõi. Các biện pháp bảo vệ hoạt động sâu sắc hơn dựa trên tính mới kỹ thuật và khả năng gây hại của mô hình."
+      title: "Khung An toàn Tiên phong (FSF v3.0 / v3.1)",
+      text: "Thiết lập các Ngưỡng Năng lực Trọng yếu (CCL) và Ngưỡng Theo dõi (TCL) cho CBRN, an ninh mạng, thao túng gây hại và AI R&D / lệch mục tiêu, kết hợp kiểm định bên thứ ba (AISI, METR, Apollo)."
     },
     anthropic: {
-      title: "Chính sách Bán hàng/Quy mô Có trách nhiệm (RSP)",
-      text: "Phân loại rủi ro thành các cấp độ tỷ lệ rõ ràng (ASLs). Nếu mô hình vượt quá năng lực liên quan đến chiến tranh mạng hoặc hiểm họa sinh học, mức độ kiểm soát bắt buộc sẽ kích hoạt ngay lập tức."
+      title: "Chính sách Mở rộng Có trách nhiệm (RSP v3.x)",
+      text: "Phân tầng Cấp độ An toàn AI (ASL-1 đến ASL-4) kết hợp Lộ trình An toàn Tiên phong và Báo cáo Rủi ro chính thức. Vượt ASL-3 kích hoạt bảo mật trọng số và khóa triển khai bắt buộc."
     },
     openai: {
-      title: "Khung Chuẩn Bị Sẵn Sàng",
-      text: "Theo dõi bốn lộ trình quan trọng: CBRN (Hóa-Sinh-Phóng-Hạt nhân), tấn công mạng, chiến thuật thuyết phục và tự sao chép tự trị. Đạt mức điểm 'Cao' hoặc 'Nghiêm trọng' sẽ kích hoạt dừng triển khai hoàn toàn."
+      title: "Khung Chuẩn bị Sẵn sàng v2 (4/2025)",
+      text: "Tách rõ Nhóm Theo dõi (Sinh học & Hóa học, An ninh mạng, Tự cải thiện AI) và Nhóm Nghiên cứu (Tự chủ dài hạn, Sandbagging, Tự sao chép & Thích ứng, Phá hoại rào cản, Hạt nhân) dưới quyền SAG."
     },
     elaboration: "Chủ đề chung này báo hiệu một sự chuyển dịch sâu sắc từ quản trị thụ động (sửa chữa vấn đề sau khi ra mắt) sang quản trị chủ động (chuẩn bị cho các rủi ro chưa tồn tại). Nó thừa nhận rằng năng lực AI có tính nhảy vọt bất ngờ; do đó quản trị phải tăng trưởng theo cấp số nhân khi năng lực mô hình tăng vọt."
   },

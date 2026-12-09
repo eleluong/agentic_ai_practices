@@ -43,7 +43,7 @@ export const TrilemmaRadar = () => {
                         key={f}
                         points={ringPoints(f)}
                         fill="none"
-                        stroke="#e2e8f0"
+                        stroke="rgba(242,240,235,0.12)"
                         strokeWidth={1}
                     />
                 ))}
@@ -55,8 +55,8 @@ export const TrilemmaRadar = () => {
                     const anchor = lx > cx + 6 ? 'start' : lx < cx - 6 ? 'end' : 'middle';
                     return (
                         <g key={axis}>
-                            <line x1={cx} y1={cy} x2={ex} y2={ey} stroke="#e2e8f0" strokeWidth={1} />
-                            <text x={lx} y={ly + 3} textAnchor={anchor} fontSize={9.5} fill="#64748b">
+                            <line x1={cx} y1={cy} x2={ex} y2={ey} stroke="rgba(242,240,235,0.12)" strokeWidth={1} />
+                            <text x={lx} y={ly + 3} textAnchor={anchor} fontSize={9.5} fill="#B0ABA0">
                                 {axis}
                             </text>
                         </g>
@@ -103,7 +103,7 @@ export const TrilemmaRadar = () => {
                                 border: s.dashed ? `1.5px dashed ${s.color}` : 'none',
                             }}
                         />
-                        <span className="text-[11px] text-slate-500">{s.label}</span>
+                        <span className="text-[11px] text-[#B0ABA0]">{s.label}</span>
                     </div>
                 ))}
             </div>

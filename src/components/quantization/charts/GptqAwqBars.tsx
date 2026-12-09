@@ -37,7 +37,7 @@ export const GptqAwqBars = () => {
                     const max = maxima[di] || 1;
                     return (
                         <g key={label}>
-                            <line x1={m.left + di * dimW} y1={m.top} x2={m.left + di * dimW} y2={y1} stroke="#e2e8f0" strokeWidth={1} />
+                            <line x1={m.left + di * dimW} y1={m.top} x2={m.left + di * dimW} y2={y1} stroke="rgba(242,240,235,0.08)" strokeWidth={1} />
                             {series.map((s, si) => {
                                 const v = s.data[di];
                                 const h = Math.max((v / max) * plotH, 2);
@@ -54,19 +54,19 @@ export const GptqAwqBars = () => {
                                             y={y - 6}
                                             textAnchor="middle"
                                             fontSize={11}
-                                            fill={win ? '#059669' : '#475569'}
+                                            fill={win ? '#4ADE80' : '#B0ABA0'}
                                             fontFamily="JetBrains Mono, monospace"
                                             fontWeight={win ? 700 : 500}
                                         >
                                             {v}
                                         </text>
-                                        <text x={x + barW / 2} y={y1 + 18} textAnchor="middle" fontSize={10} fill="#64748b">
+                                        <text x={x + barW / 2} y={y1 + 18} textAnchor="middle" fontSize={10} fill="#7E7A71">
                                             {s.label}
                                         </text>
                                     </g>
                                 );
                             })}
-                            <text x={center} y={y1 + 40} textAnchor="middle" fontSize={10.5} fill="#334155">
+                            <text x={center} y={y1 + 40} textAnchor="middle" fontSize={10.5} fill="#F2F0EB">
                                 {label}
                             </text>
                         </g>
@@ -78,10 +78,10 @@ export const GptqAwqBars = () => {
                 {series.map((s) => (
                     <div key={s.label} className="flex items-center gap-2">
                         <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: s.color }} />
-                        <span className="text-[11px] text-slate-500">{s.label}</span>
+                        <span className="text-[11px] text-[#B0ABA0]">{s.label}</span>
                     </div>
                 ))}
-                <span className="text-[11px] text-emerald-600 font-medium">Lower is better in both dimensions</span>
+                <span className="text-[11px] text-[#4ADE80] font-medium">Lower is better in both dimensions</span>
             </div>
         </div>
     );
